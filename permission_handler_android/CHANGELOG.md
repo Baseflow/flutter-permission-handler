@@ -1,3 +1,7 @@
+## 14.2.0
+
+- Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## 14.1.1
 
 - Fixes Bluetooth scan, connect, and advertise permissions falling back to location when their manifest declaration is missing on Android 12+ for apps targeting Android 12+. These permissions now report denied; legacy location fallback is preserved for older target SDKs.
