@@ -1,3 +1,7 @@
+## 13.1.0
+
+- Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## 13.0.2
 
 - Updates the README to detect a permanent denial on Android from the result of `request()`, as `status` cannot detect it.
