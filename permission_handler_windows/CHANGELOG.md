@@ -1,3 +1,7 @@
+## 0.2.5
+
+* Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## 0.2.4
 
 * Lazily creates the Windows `Geolocator` only when checking location service status.
