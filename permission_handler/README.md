@@ -54,7 +54,7 @@ In general, it's sufficient to add permission only to the `main` version.
 <details>
 <summary>iOS - Swift Package Manager (click to expand)</summary>
 
-> Requires Flutter 3.24.0 or higher and Xcode 15.0 or higher.
+> Requires Flutter 3.44.0 or higher and Xcode 15.0 or higher.
 
 With SPM, `Package.swift` automatically detects which permissions to enable by reading your app's `Info.plist`. A permission is compiled in when its corresponding usage description key is present:
 
