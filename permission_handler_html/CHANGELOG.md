@@ -1,3 +1,7 @@
+## 0.1.5
+
+* Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## 0.1.4+1
 
 * Replaces runtime-unsafe .isA<web.DOMException>() calls with Dart is web.DOMException checks to fix web release build failures. 
