@@ -1,3 +1,7 @@
+## 14.2.0
+
+- Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## 14.1.2
 
 - Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.
