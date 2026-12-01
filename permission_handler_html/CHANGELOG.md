@@ -1,3 +1,7 @@
+## 0.1.4+2
+
+* Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.
+
 ## 0.1.4+1
 
 * Replaces runtime-unsafe .isA<web.DOMException>() calls with Dart is web.DOMException checks to fix web release build failures. 

@@ -2,6 +2,10 @@
 
 * Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
 
+## 0.2.4+1
+
+* Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.
+
 ## 0.2.4
 
 * Lazily creates the Windows `Geolocator` only when checking location service status.

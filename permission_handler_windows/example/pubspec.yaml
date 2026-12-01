@@ -10,6 +10,7 @@ dependencies:
   baseflow_plugin_template: ^2.1.1
   flutter:
     sdk: flutter
+  material_ui: ^1.0.0
   permission_handler_windows: ^0.2.2
   permission_handler_platform_interface: ^4.1.0
 
