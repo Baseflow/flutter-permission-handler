@@ -1,3 +1,8 @@
+## 13.0.3
+
+- Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.
+- Raises the example app's Gradle to 9.3.1 and Android Gradle Plugin to 9.1.1, the minimum that Flutter 3.50 requires.
+
 ## 13.0.2
 
 - Updates the README to detect a permanent denial on Android from the result of `request()`, as `status` cannot detect it.
