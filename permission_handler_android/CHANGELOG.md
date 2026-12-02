@@ -1,3 +1,12 @@
+## 14.2.0
+
+- Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
+## 14.1.2
+
+- Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.
+- Raises the example app's Gradle to 9.3.1 and Android Gradle Plugin to 9.1.1, the minimum that Flutter 3.50 requires.
+
 ## 14.1.1
 
 - Fixes Bluetooth scan, connect, and advertise permissions falling back to location when their manifest declaration is missing on Android 12+ for apps targeting Android 12+. These permissions now report denied; legacy location fallback is preserved for older target SDKs.

@@ -2,8 +2,8 @@ name: permission_handler_apple_example
 description: Demonstrates how to use the permission_handler_apple plugin.
 
 environment:
-  sdk: ^3.7.0
-  flutter: ">=3.24.0"
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 
 dependencies:
   baseflow_plugin_template: ^2.1.1
@@ -11,6 +11,7 @@ dependencies:
   permission_handler_platform_interface: ^4.3.2
   flutter:
     sdk: flutter
+  material_ui: ^1.0.0
 
 resolution: workspace
 

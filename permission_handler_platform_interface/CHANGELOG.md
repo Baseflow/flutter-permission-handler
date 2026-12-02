@@ -1,3 +1,7 @@
+## 4.5.0
+
+- Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## 4.4.1
 
 - Documents that on Android `PermissionStatus.permanentlyDenied` is only returned as the result of a request, never by a status check.

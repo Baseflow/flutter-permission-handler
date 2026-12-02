@@ -1,3 +1,11 @@
+## 9.7.0
+
+- Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
+## 9.6.6
+
+- Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.
+
 ## 9.6.5
 
 - Fixes a crash when checking `Permission.phone.serviceStatus` on devices that cannot open `tel://`
