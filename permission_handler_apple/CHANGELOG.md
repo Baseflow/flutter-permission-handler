@@ -1,3 +1,10 @@
+## 9.7.1
+
+- Fixes `Permission.locationAlways` never being requested again after the location permission is
+  reset (for example with "Reset Location & Privacy"): its status stayed `permanentlyDenied` and
+  `request()` returned without showing the prompt. The plugin now forgets that it asked for
+  "Always" when the location authorization is back to "not determined" (#1602).
+
 ## 9.7.0
 
 - Raises the minimum SDK to Dart 3.12 and Flutter 3.44.

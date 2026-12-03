@@ -165,6 +165,11 @@ NSString *const UserDefaultPermissionRequestedKey = @"org.baseflow.permission_ha
 + (PermissionStatus)permissionStatus:(PermissionGroup)permission {
     CLAuthorizationStatus authorizationStatus = [CLLocationManager authorizationStatus];
 
+    // After a reset of the location authorization iOS can show the "Always" prompt again.
+    if (authorizationStatus == kCLAuthorizationStatusNotDetermined) {
+        [[NSUserDefaults standardUserDefaults] removeObjectForKey:UserDefaultPermissionRequestedKey];
+    }
+
     // iOS shows the "Always" prompt once after "When In Use" is granted. Until this plugin has
     // asked for it, it can still be requested.
     if (permission == PermissionGroupLocationAlways &&
