@@ -1,3 +1,12 @@
+## 0.2.6
+
+* Fixes compilation with `clang-cl` (LLVM) by explicitly wrapping the request results map in a `flutter::EncodableValue` before passing it to `result->Success()`.
+* Iterates the requested permissions with a `size_t` index, fixing the signed/unsigned comparison that `/W4 /WX` builds turn into an error under `clang-cl`.
+
+## 0.2.5
+
+* Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## 0.2.4+1
 
 * Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.

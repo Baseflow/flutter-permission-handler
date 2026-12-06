@@ -79,7 +79,9 @@ class _PermissionState extends State<PermissionWidget> {
   }
 
   void _listenForPermissionStatus() async {
-    await _permissionHandler.checkPermissionStatus(widget._permission).then(
+    await _permissionHandler
+        .checkPermissionStatus(widget._permission)
+        .then(
           (status) => setState(() => _permissionStatus = status),
           onError: (error, st) => debugPrint('$error'),
         );
@@ -140,11 +142,13 @@ class _PermissionState extends State<PermissionWidget> {
   }
 
   Future<void> requestPermission(Permission permission) async {
-    await _permissionHandler.requestPermissions([permission]).then(
-      (status) => setState(() {
-        _permissionStatus = status[permission] ?? PermissionStatus.denied;
-      }),
-      onError: (error, st) => debugPrint('$error'),
-    );
+    await _permissionHandler
+        .requestPermissions([permission])
+        .then(
+          (status) => setState(() {
+            _permissionStatus = status[permission] ?? PermissionStatus.denied;
+          }),
+          onError: (error, st) => debugPrint('$error'),
+        );
   }
 }

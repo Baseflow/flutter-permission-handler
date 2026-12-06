@@ -85,8 +85,9 @@ class PermissionWidgetState extends State<PermissionWidget> {
   }
 
   void _listenForPermissionStatus() async {
-    final status =
-        await _permissionHandler.checkPermissionStatus(widget.permission);
+    final status = await _permissionHandler.checkPermissionStatus(
+      widget.permission,
+    );
     setState(() => _permissionStatus = status);
   }
 

@@ -62,8 +62,10 @@ void main(List<String> args) {
   final appRoot = _findAppRoot(flags['app']);
   final configFile = File('${appRoot.path}/$_configName');
   if (!configFile.existsSync()) {
-    _fail('No $_configName found in ${appRoot.path}.\n\n'
-        'Create one to describe your flavors:\n$_exampleConfig');
+    _fail(
+      'No $_configName found in ${appRoot.path}.\n\n'
+      'Create one to describe your flavors:\n$_exampleConfig',
+    );
   }
 
   final config = _readConfig(configFile);
@@ -71,10 +73,13 @@ void main(List<String> args) {
   if (flags.containsKey('list')) {
     stdout.writeln('Flavors declared in ${configFile.path}:');
     for (final entry in config.flavors.entries) {
-      final exists =
-          File('${appRoot.path}/${entry.value.infoPlist}').existsSync();
-      stdout.writeln('  ${entry.key.padRight(12)} ${entry.value.infoPlist}'
-          '${exists ? '' : '   (missing!)'}');
+      final exists = File(
+        '${appRoot.path}/${entry.value.infoPlist}',
+      ).existsSync();
+      stdout.writeln(
+        '  ${entry.key.padRight(12)} ${entry.value.infoPlist}'
+        '${exists ? '' : '   (missing!)'}',
+      );
     }
     return;
   }
@@ -86,14 +91,17 @@ void main(List<String> args) {
 
   final entry = config.flavors[flavor];
   if (entry == null) {
-    _fail('Flavor "$flavor" is not declared in ${configFile.path}.\n'
-        'Known flavors: ${config.flavors.keys.join(', ')}');
+    _fail(
+      'Flavor "$flavor" is not declared in ${configFile.path}.\n'
+      'Known flavors: ${config.flavors.keys.join(', ')}',
+    );
   }
 
   final plist = File('${appRoot.path}/${entry.infoPlist}');
   if (!plist.existsSync()) {
     _fail(
-        'Flavor "$flavor" points at ${entry.infoPlist}, which does not exist.');
+      'Flavor "$flavor" points at ${entry.infoPlist}, which does not exist.',
+    );
   }
 
   _writeResolved(appRoot, config);
@@ -110,17 +118,20 @@ void main(List<String> args) {
   final descriptions = _usageDescriptions(plist);
   if (descriptions.isEmpty) {
     stdout.writeln(
-        '  (none — ${entry.infoPlist} declares no usage descriptions)');
+      '  (none — ${entry.infoPlist} declares no usage descriptions)',
+    );
   } else {
     for (final key in descriptions) {
       stdout.writeln('  $key');
     }
   }
   stdout.writeln('');
-  stdout.writeln(cleared.isEmpty
-      ? 'No package caches needed clearing.'
-      : 'Cleared ${cleared.length} cache location(s) so the manifest is '
-          're-evaluated on the next build.');
+  stdout.writeln(
+    cleared.isEmpty
+        ? 'No package caches needed clearing.'
+        : 'Cleared ${cleared.length} cache location(s) so the manifest is '
+              're-evaluated on the next build.',
+  );
 }
 
 class _Flavor {
@@ -143,15 +154,18 @@ Directory _findAppRoot(String? override) {
   for (var i = 0; i < 12; i++) {
     final hasPubspec = File('${dir.path}/pubspec.yaml').existsSync();
     final iosDir = Directory('${dir.path}/ios');
-    final hasProject = iosDir.existsSync() &&
+    final hasProject =
+        iosDir.existsSync() &&
         iosDir.listSync().any((e) => e.path.endsWith('.xcodeproj'));
     if (hasPubspec && hasProject) return dir;
     final parent = dir.parent;
     if (parent.path == dir.path) break;
     dir = parent;
   }
-  _fail('Could not find a Flutter app (a pubspec.yaml next to ios/*.xcodeproj) '
-      'from ${override ?? Directory.current.path}. Pass --app=<path>.');
+  _fail(
+    'Could not find a Flutter app (a pubspec.yaml next to ios/*.xcodeproj) '
+    'from ${override ?? Directory.current.path}. Pass --app=<path>.',
+  );
 }
 
 _Config _readConfig(File configFile) {
@@ -180,8 +194,10 @@ _Config _readConfig(File configFile) {
   for (final entry in flavors.entries) {
     final key = entry.key;
     if (key is! String) {
-      _fail('Flavor name ${jsonEncode(key)} in ${configFile.path} is not a '
-          'string. Quote it if you meant a literal name: "$key".');
+      _fail(
+        'Flavor name ${jsonEncode(key)} in ${configFile.path} is not a '
+        'string. Quote it if you meant a literal name: "$key".',
+      );
     }
     final name = key;
 
@@ -194,16 +210,18 @@ _Config _readConfig(File configFile) {
     // build phase's mismatch check for every configuration of this flavor.
     final configurations = value['configurations'];
     if (configurations != null && configurations is! YamlList) {
-      _fail('Flavor "$name" in ${configFile.path} has a "configurations" that '
-          'is not a list. Write it as:\n'
-          '    configurations:\n'
-          '      - Debug-$name\n'
-          '      - Release-$name');
+      _fail(
+        'Flavor "$name" in ${configFile.path} has a "configurations" that '
+        'is not a list. Write it as:\n'
+        '    configurations:\n'
+        '      - Debug-$name\n'
+        '      - Release-$name',
+      );
     }
 
     final names =
         (configurations as YamlList?)?.map((c) => c.toString()).toList() ??
-            const <String>[];
+        const <String>[];
 
     // Two flavors claiming one configuration makes the build phase pick
     // whichever comes first and demand that flavor, which would talk the user
@@ -211,10 +229,12 @@ _Config _readConfig(File configFile) {
     for (final configuration in names) {
       final owner = claimedBy[configuration];
       if (owner != null) {
-        _fail('Build configuration "$configuration" in ${configFile.path} is '
-            'claimed by both "$owner" and "$name". Each configuration must '
-            'belong to exactly one flavor, otherwise the build cannot tell '
-            'which permissions it should ship.');
+        _fail(
+          'Build configuration "$configuration" in ${configFile.path} is '
+          'claimed by both "$owner" and "$name". Each configuration must '
+          'belong to exactly one flavor, otherwise the build cannot tell '
+          'which permissions it should ship.',
+        );
       }
       claimedBy[configuration] = name;
     }
@@ -224,8 +244,10 @@ _Config _readConfig(File configFile) {
 
   final strict = decoded['strict'];
   if (strict != null && strict is! bool) {
-    _fail('"strict" in ${configFile.path} must be true or false, not '
-        '${jsonEncode(strict.toString())}.');
+    _fail(
+      '"strict" in ${configFile.path} must be true or false, not '
+      '${jsonEncode(strict.toString())}.',
+    );
   }
 
   return _Config(strict as bool? ?? true, result);
@@ -241,7 +263,8 @@ void _writeResolved(Directory appRoot, _Config config) {
   resolved.parent.createSync(recursive: true);
   resolved.writeAsStringSync(
     const JsonEncoder.withIndent('  ').convert({
-      'note': 'Generated by permission_handler_apple:select from '
+      'note':
+          'Generated by permission_handler_apple:select from '
           '$_configName. Do not edit or commit.',
       'strict': config.strict,
       'flavors': {
@@ -256,12 +279,13 @@ void _writeResolved(Directory appRoot, _Config config) {
 }
 
 List<String> _usageDescriptions(File plist) {
-  final matches = RegExp(r'<key>(NS\w*UsageDescription)</key>')
-      .allMatches(plist.readAsStringSync())
-      .map((m) => m.group(1)!)
-      .toSet()
-      .toList()
-    ..sort();
+  final matches =
+      RegExp(r'<key>(NS\w*UsageDescription)</key>')
+          .allMatches(plist.readAsStringSync())
+          .map((m) => m.group(1)!)
+          .toSet()
+          .toList()
+        ..sort();
   return matches;
 }
 
@@ -308,8 +332,9 @@ List<Directory> _derivedDataDirs(Directory appRoot, String? override) {
   return root.listSync().whereType<Directory>().where((dir) {
     final info = File('${dir.path}/info.plist');
     if (!info.existsSync()) return false;
-    final match = RegExp(r'<key>WorkspacePath</key>\s*<string>([^<]*)</string>')
-        .firstMatch(info.readAsStringSync());
+    final match = RegExp(
+      r'<key>WorkspacePath</key>\s*<string>([^<]*)</string>',
+    ).firstMatch(info.readAsStringSync());
     final workspace = match?.group(1);
     return workspace != null && workspace.startsWith(iosDir);
   }).toList();
@@ -320,7 +345,8 @@ Never _fail(String message) {
   exit(1);
 }
 
-const _usage = '''
+const _usage =
+    '''
 Usage: dart run permission_handler_apple:select <flavor>
 
   --list                  Show the flavors declared in $_configName.
