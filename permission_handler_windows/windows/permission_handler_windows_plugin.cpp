@@ -168,7 +168,7 @@ PermissionConstants::PermissionStatus PermissionHandlerWindowsPlugin::CheckMicro
       case AppCapabilityAccessStatus::Allowed:
         return PermissionConstants::PermissionStatus::GRANTED;
       case AppCapabilityAccessStatus::DeniedBySystem:
-        return PermissionConstants::PermissionStatus::RESTRICTED;
+        return PermissionConstants::PermissionStatus::NEVER_ASK_AGAIN;
       case AppCapabilityAccessStatus::DeniedByUser:
       case AppCapabilityAccessStatus::UserPromptRequired:
       case AppCapabilityAccessStatus::NotDeclaredByApp:

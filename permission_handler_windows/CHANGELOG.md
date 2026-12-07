@@ -1,3 +1,8 @@
+## 0.2.7
+
+* Checks Windows microphone permission status through `AppCapability::Create(L"microphone")` in `checkPermissionStatus` and `requestPermissions` instead of always returning granted.
+* Maps `AppCapabilityAccessStatus::DeniedBySystem` to `PermissionStatus.permanentlyDenied` (`NEVER_ASK_AGAIN`) and validates integer arguments in `checkPermissionStatus`.
+
 ## 0.2.6
 
 * Fixes compilation with `clang-cl` (LLVM) by explicitly wrapping the request results map in a `flutter::EncodableValue` before passing it to `result->Success()`.
