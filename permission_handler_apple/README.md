@@ -12,13 +12,20 @@ More detailed instructions on using the API can be found in the [README.md](../p
 
 ## macOS
 
-macOS 10.15 or later is supported. Until `permission_handler` endorses this package for macOS,
-add `permission_handler_apple` to your app's `dependencies` next to `permission_handler`.
+macOS 10.15 or later is supported. Unless your version of `permission_handler` endorses this
+package for macOS (its `pubspec.yaml` lists `permission_handler_apple` under `macos`), add
+`permission_handler_apple` to your app's `dependencies` next to `permission_handler`.
 
-macOS builds use CocoaPods, also in apps that have Swift Package Manager enabled: Flutter falls
-back to CocoaPods for this plugin and reports that it has no Swift Package Manager support for
-macOS yet. Enable the permissions your app uses in the `GCC_PREPROCESSOR_DEFINITIONS` block of
-`macos/Podfile`, as on iOS (see the [example Podfile](example/macos/Podfile)).
+Under Swift Package Manager the macOS manifest enables a permission when its `Info.plist` key
+(below) is present in an `Info.plist` under your app's `macos/` directory. Its environment
+variables carry a macOS prefix, so values set for iOS with `launchctl setenv` do not leak into the
+macOS build: `MACOS_` followed by a macro from the table (for example
+`MACOS_PERMISSION_CAMERA=1`, or `MACOS_PERMISSION_CRITICAL_ALERTS=1`, which has no `Info.plist`
+key) and `PERMISSION_HANDLER_MACOS_INFO_PLIST` in place of `PERMISSION_HANDLER_INFO_PLIST`.
+`PERMISSION_HANDLER_VERBOSE` is shared. Per-flavor selection (`permission_handler.yaml` and the `select` command) is
+iOS only: on macOS the keys of every discovered `Info.plist` are merged. Under CocoaPods, enable
+the permissions your app uses in the `GCC_PREPROCESSOR_DEFINITIONS` block of `macos/Podfile`, as on
+iOS (see the [example Podfile](example/macos/Podfile)).
 
 A sandboxed app also needs the matching entitlement in `DebugProfile.entitlements` and
 `Release.entitlements`, next to the `Info.plist` usage description:

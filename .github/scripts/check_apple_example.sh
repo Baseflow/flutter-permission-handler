@@ -139,6 +139,35 @@ grep -qF 'PERMISSION_CAMERA=1' "${tmp}/fallback.json" || {
 }
 echo "::endgroup::"
 
+# The macOS manifest discovers the Info.plists under `macos/` and reads only
+# MACOS_-prefixed variables, so that what `launchctl setenv` sets for iOS
+# cannot reach a macOS build.
+echo "::group::Verify macOS SPM permission resolution"
+flutter build macos --config-only --debug
+
+resolve_macos() { # <name> <VAR=value>...
+  local name="$1"; shift
+  rm -rf ~/Library/Caches/org.swift.swiftpm/manifests
+  env PERMISSION_HANDLER_VERBOSE=1 "$@" swift package --manifest-cache none \
+    --package-path macos/Flutter/ephemeral/Packages/.packages/permission_handler_apple \
+    dump-package > "${tmp}/${name}.json" 2> "${tmp}/${name}.log"
+  echo "--- ${name} ---"
+  cat "${tmp}/${name}.log"
+}
+
+resolve_macos macos
+expect_log macos 'macos/Runner/Info.plist' 'macos/Runner/Info.plist was not discovered'
+expect macos PERMISSION_CAMERA=1 PERMISSION_CONTACTS=1 PERMISSION_LOCATION=1 \
+  PERMISSION_EVENTS_FULL_ACCESS=1 PERMISSION_NOTIFICATIONS=1 PERMISSION_CRITICAL_ALERTS=0
+
+resolve_macos macos_ios_env PERMISSION_CAMERA=0 \
+  PERMISSION_HANDLER_INFO_PLIST=/nonexistent/ios/Runner/Info.plist
+expect macos_ios_env PERMISSION_CAMERA=1 PERMISSION_CONTACTS=1
+
+resolve_macos macos_env MACOS_PERMISSION_CAMERA=0 MACOS_PERMISSION_CRITICAL_ALERTS=1
+expect macos_env PERMISSION_CAMERA=0 PERMISSION_CRITICAL_ALERTS=1 PERMISSION_CONTACTS=1
+echo "::endgroup::"
+
 # The build phase that catches a stale selection is the only check that
 # runs on every build, so make sure it actually fails.
 echo "::group::Verify flavor mismatch fails the build"

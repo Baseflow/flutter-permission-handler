@@ -98,7 +98,7 @@ The integer values are defined five times and must stay identical:
 | Dart | `permission_handler_platform_interface/lib/src/permissions.dart` |
 | Android | `permission_handler_android/android/src/main/java/com/baseflow/permissionhandler/PermissionConstants.java` |
 | iOS | `permission_handler_apple/ios/permission_handler_apple/Sources/permission_handler_apple/PermissionHandlerEnums.h` |
-| macOS | `permission_handler_apple/macos/Classes/PermissionHandlerEnums.h` |
+| macOS | `permission_handler_apple/macos/permission_handler_apple/Sources/permission_handler_apple/PermissionHandlerEnums.h` |
 | Windows | `permission_handler_windows/windows/permission_constants.h` |
 
 ### iOS permission macros
@@ -130,7 +130,9 @@ reference.
     with one strategy class per permission group under `strategies/`
   - Windows: `permission_handler_windows/windows/permission_handler_windows_plugin.cpp`
 - Web: `permission_handler_html/lib/`
-- Swift Package Manager manifest: `permission_handler_apple/ios/permission_handler_apple/Package.swift`
+- Swift Package Manager manifests: `permission_handler_apple/ios/permission_handler_apple/Package.swift`
+  and `permission_handler_apple/macos/permission_handler_apple/Package.swift`, which shares its
+  `Info.plist` discovery code and has no per-flavor selection
 - Example apps: `<package>/example/`, in every package except the platform interface
 - CI: `.github/workflows/permission_handler_ci.yaml`, which runs
   `.github/workflows/permission_handler_package.yaml` once per package
@@ -156,7 +158,7 @@ runs `flutter pub get`, `dart format --set-exit-if-changed .` and
 | `app_facing` | macOS | apk, iOS | `flutter test --coverage` |
 | `platform_interface` | Ubuntu | none | `flutter test --coverage` |
 | `android` | Ubuntu | apk | none exist |
-| `apple` | macOS | iOS, then `.github/scripts/check_apple_example.sh`, which checks that Swift Package Manager resolves the `PERMISSION_*` macros as expected | none exist |
+| `apple` | macOS | iOS and macOS, then `.github/scripts/check_apple_example.sh`, which checks that Swift Package Manager resolves the `PERMISSION_*` macros as expected on both | none exist |
 | `windows` | Windows | Windows | none exist |
 
 The final job, `ci-result`, fails when any package job failed or was cancelled
@@ -182,8 +184,8 @@ run format, analyze and the example build yourself. No workflow publishes.
 `permissions.dart` with the next free integer, mirror that integer in the four
 native constant files above, implement it on each platform that supports it
 (Android `PermissionManager`, an iOS strategy class plus its `PERMISSION_*`
-macro, its `Info.plist` key mapping in `Package.swift` and the README, the
-macOS strategy under `permission_handler_apple/macos/Classes/` where macOS
+macro, its `Info.plist` key mapping in both `Package.swift` manifests and the README, the
+macOS strategy under `permission_handler_apple/macos/permission_handler_apple/Sources/permission_handler_apple/strategies/` where macOS
 supports it, the Windows handler, `WebDelegate`), and document the manifest or plist entries in
 `permission_handler/README.md`. Each package is its own pull request and its own
 release, platform interface first.
@@ -266,6 +268,7 @@ The Apple example builds after a flavor selection, as CI does:
 cd permission_handler_apple/example
 dart run permission_handler_apple:select release
 flutter build ios --no-codesign --release
+flutter build macos --release
 ```
 
 Before finishing work, run what CI runs for the package you changed, including

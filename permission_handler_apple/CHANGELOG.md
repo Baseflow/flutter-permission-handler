@@ -1,3 +1,8 @@
+## 9.9.0
+
+- Adds Swift Package Manager support for macOS. The manifest enables each permission from the
+  usage descriptions in the app's macOS `Info.plist`, as on iOS, without per-flavor selection.
+
 ## 9.8.0
 
 - Adds macOS support (macOS 10.15 and later, CocoaPods). See the README for the macros,
