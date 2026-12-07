@@ -2,13 +2,50 @@
 
 [![pub package](https://img.shields.io/pub/v/permission_handler_apple.svg)](https://pub.dartlang.org/packages/permission_handler_apple) [![Build status](https://github.com/Baseflow/flutter-permission-handler/actions/workflows/permission_handler_ci.yaml/badge.svg?branch=main)](https://github.com/Baseflow/flutter-permission-handler/actions/workflows/permission_handler_ci.yaml) [![style: flutter lints](https://img.shields.io/badge/style-flutter_lints-40c4ff.svg)](https://pub.dev/packages/flutter_lints)
 
-The official iOS implementation of the [permission_handler](https://pub.dev/packages/permission_handler) plugin by [Baseflow](https://baseflow.com).
+The official iOS and macOS implementation of the [permission_handler](https://pub.dev/packages/permission_handler) plugin by [Baseflow](https://baseflow.com).
 
 ## Usage
 
 Since version 9.1.0 of the [permission_handler](https://pub.dev/packages/permission_handler) plugin this is the endorsed iOS implementation. This means it will automatically be added to your dependencies when you depend on `permission_handler: ^9.1.0` in your applications pubspec.yaml.
 
 More detailed instructions on using the API can be found in the [README.md](../permission_handler/README.md) of the [permission_handler](https://pub.dev/packages/permission_handler) package.
+
+## macOS
+
+macOS 10.15 or later is supported. Until `permission_handler` endorses this package for macOS,
+add `permission_handler_apple` to your app's `dependencies` next to `permission_handler`.
+
+macOS builds use CocoaPods, also in apps that have Swift Package Manager enabled: Flutter falls
+back to CocoaPods for this plugin and reports that it has no Swift Package Manager support for
+macOS yet. Enable the permissions your app uses in the `GCC_PREPROCESSOR_DEFINITIONS` block of
+`macos/Podfile`, as on iOS (see the [example Podfile](example/macos/Podfile)).
+
+A sandboxed app also needs the matching entitlement in `DebugProfile.entitlements` and
+`Release.entitlements`, next to the `Info.plist` usage description:
+
+| Permission | Macro | `Info.plist` key | Entitlement |
+|---|---|---|---|
+| `calendar`, `calendarFullAccess`, `calendarWriteOnly` | `PERMISSION_EVENTS_FULL_ACCESS` for full access on macOS 14 and later, `PERMISSION_EVENTS` otherwise | `NSCalendarsUsageDescription`, `NSCalendarsFullAccessUsageDescription`, `NSCalendarsWriteOnlyAccessUsageDescription` | `com.apple.security.personal-information.calendars` |
+| `reminders` | `PERMISSION_REMINDERS` | `NSRemindersUsageDescription`, `NSRemindersFullAccessUsageDescription` | `com.apple.security.personal-information.calendars` |
+| `contacts` | `PERMISSION_CONTACTS` | `NSContactsUsageDescription` | `com.apple.security.personal-information.addressbook` |
+| `camera` | `PERMISSION_CAMERA` | `NSCameraUsageDescription` | `com.apple.security.device.camera` |
+| `microphone` | `PERMISSION_MICROPHONE` | `NSMicrophoneUsageDescription` | `com.apple.security.device.audio-input` |
+| `speech` | `PERMISSION_SPEECH_RECOGNIZER` | `NSSpeechRecognitionUsageDescription` | |
+| `photos`, `photosAddOnly` | `PERMISSION_PHOTOS` | `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription` | `com.apple.security.personal-information.photos-library` |
+| `location`, `locationWhenInUse`, `locationAlways` | `PERMISSION_LOCATION` | `NSLocationUsageDescription` or `NSLocationWhenInUseUsageDescription` | `com.apple.security.personal-information.location` |
+| `notification` | `PERMISSION_NOTIFICATIONS` | | |
+| `criticalAlerts` | `PERMISSION_CRITICAL_ALERTS` | | Apple's critical alerts entitlement |
+| `bluetooth` | `PERMISSION_BLUETOOTH` | `NSBluetoothAlwaysUsageDescription` | `com.apple.security.device.bluetooth` |
+| `appTrackingTransparency` | `PERMISSION_APP_TRACKING_TRANSPARENCY` | `NSUserTrackingUsageDescription` | |
+
+Differences from iOS:
+
+- macOS has a single "authorized" location state, so `location`, `locationWhenInUse` and
+  `locationAlways` report the same status and share one system prompt.
+- `mediaLibrary`, `sensors`, `phone`, `assistant` and `backgroundRefresh` are not available:
+  their status is `denied` and a request returns `permanentlyDenied`.
+- `openAppSettings()` opens System Settings at Privacy & Security, since macOS has no per-app
+  settings page.
 
 ## Swift Package Manager
 
