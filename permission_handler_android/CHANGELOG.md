@@ -1,3 +1,7 @@
+## 14.2.1
+
+- Fixes a `SecurityException` crash in `onActivityResult` when an activity result with the install packages request code arrives and the app does not declare `REQUEST_INSTALL_PACKAGES`. The plugin only opens that screen when the permission is declared, so such a result belongs to another plugin and is now left to it. See [#1502](https://github.com/Baseflow/flutter-permission-handler/issues/1502).
+
 ## 14.2.0
 
 - Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
