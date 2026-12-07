@@ -1,3 +1,7 @@
+## 13.2.0
+
+- Adds macOS support by endorsing `permission_handler_apple` 9.8.0 as the macOS implementation.
+
 ## 13.1.1
 
 - Raises the minimum versions of the platform packages to the releases that require Dart 3.12 and Flutter 3.44:

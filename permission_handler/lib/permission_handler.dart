@@ -90,8 +90,8 @@ extension PermissionActions on Permission {
 
   /// If you should show a rationale for requesting permission.
   ///
-  /// This is only implemented on Android, calling this on iOS always returns
-  /// [false].
+  /// This is only implemented on Android, calling this on any other platform
+  /// always returns [false].
   Future<bool> get shouldShowRequestRationale async {
     if (defaultTargetPlatform != TargetPlatform.android) {
       return false;
@@ -137,7 +137,7 @@ extension PermissionCheckShortcuts on Permission {
   /// If the OS denied this permission. The user cannot change the status,
   /// possibly due to active restrictions such as parental controls being in
   /// place.
-  /// *Only supported on iOS.*
+  /// *Only supported on iOS and macOS.*
   Future<bool> get isRestricted => status.isRestricted;
 
   /// User has authorized this application for limited access.
@@ -152,7 +152,7 @@ extension PermissionCheckShortcuts on Permission {
   Future<bool> get isPermanentlyDenied => status.isPermanentlyDenied;
 
   /// If the application is provisionally authorized to post noninterruptive user notifications.
-  /// *Only supported on iOS.*
+  /// *Only supported on iOS and macOS.*
   Future<bool> get isProvisional => status.isProvisional;
 }
 
