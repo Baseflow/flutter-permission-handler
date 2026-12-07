@@ -110,6 +110,7 @@ jobs:
       example-build: |
         dart run permission_handler_apple:select release
         flutter build ios --no-codesign --release
+        flutter build macos --release
       example-checks: ../../.github/scripts/check_apple_example.sh
 
   # The plugin's CMakeLists.txt installs CppWinRT through NuGet and generates

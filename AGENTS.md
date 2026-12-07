@@ -91,13 +91,14 @@ methods `checkPermissionStatus`, `checkServiceStatus`, `requestPermissions`,
 Permissions and statuses cross the channel as integers. The Dart side encodes
 and decodes them in
 `permission_handler_platform_interface/lib/src/method_channel/utils/codec.dart`.
-The integer values are defined four times and must stay identical:
+The integer values are defined five times and must stay identical:
 
 | Side | Definition |
 |---|---|
 | Dart | `permission_handler_platform_interface/lib/src/permissions.dart` |
 | Android | `permission_handler_android/android/src/main/java/com/baseflow/permissionhandler/PermissionConstants.java` |
 | iOS | `permission_handler_apple/ios/permission_handler_apple/Sources/permission_handler_apple/PermissionHandlerEnums.h` |
+| macOS | `permission_handler_apple/macos/permission_handler_apple/Sources/permission_handler_apple/PermissionHandlerEnums.h` |
 | Windows | `permission_handler_windows/windows/permission_constants.h` |
 
 ### iOS permission macros
@@ -129,7 +130,9 @@ reference.
     with one strategy class per permission group under `strategies/`
   - Windows: `permission_handler_windows/windows/permission_handler_windows_plugin.cpp`
 - Web: `permission_handler_html/lib/`
-- Swift Package Manager manifest: `permission_handler_apple/ios/permission_handler_apple/Package.swift`
+- Swift Package Manager manifests: `permission_handler_apple/ios/permission_handler_apple/Package.swift`
+  and `permission_handler_apple/macos/permission_handler_apple/Package.swift`, which shares its
+  `Info.plist` discovery code and has no per-flavor selection
 - Example apps: `<package>/example/`, in every package except the platform interface
 - CI: `.github/workflows/permission_handler_ci.yaml`, which runs
   `.github/workflows/permission_handler_package.yaml` once per package
@@ -155,7 +158,7 @@ runs `flutter pub get`, `dart format --set-exit-if-changed .` and
 | `app_facing` | macOS | apk, iOS | `flutter test --coverage` |
 | `platform_interface` | Ubuntu | none | `flutter test --coverage` |
 | `android` | Ubuntu | apk | none exist |
-| `apple` | macOS | iOS, then `.github/scripts/check_apple_example.sh`, which checks that Swift Package Manager resolves the `PERMISSION_*` macros as expected | none exist |
+| `apple` | macOS | iOS and macOS, then `.github/scripts/check_apple_example.sh`, which checks that Swift Package Manager resolves the `PERMISSION_*` macros as expected on both | none exist |
 | `windows` | Windows | Windows | none exist |
 
 The final job, `ci-result`, fails when any package job failed or was cancelled
@@ -178,11 +181,12 @@ run format, analyze and the example build yourself. No workflow publishes.
   delegation.
 
 **Adding a permission** touches every package. Add the constant in
-`permissions.dart` with the next free integer, mirror that integer in the three
+`permissions.dart` with the next free integer, mirror that integer in the four
 native constant files above, implement it on each platform that supports it
 (Android `PermissionManager`, an iOS strategy class plus its `PERMISSION_*`
-macro, its `Info.plist` key mapping in `Package.swift` and the README, the
-Windows handler, `WebDelegate`), and document the manifest or plist entries in
+macro, its `Info.plist` key mapping in both `Package.swift` manifests and the README, the
+macOS strategy under `permission_handler_apple/macos/permission_handler_apple/Sources/permission_handler_apple/strategies/` where macOS
+supports it, the Windows handler, `WebDelegate`), and document the manifest or plist entries in
 `permission_handler/README.md`. Each package is its own pull request and its own
 release, platform interface first.
 
@@ -264,6 +268,7 @@ The Apple example builds after a flavor selection, as CI does:
 cd permission_handler_apple/example
 dart run permission_handler_apple:select release
 flutter build ios --no-codesign --release
+flutter build macos --release
 ```
 
 Before finishing work, run what CI runs for the package you changed, including
@@ -277,7 +282,7 @@ its example build where your platform allows it.
 | `permission_handler_platform_interface` | Dart unit tests under `test/src/`, with a channel mock in `test/src/method_channel/` |
 | `permission_handler_html` | A placeholder test only. Verify through the example. |
 | `permission_handler_android` | JUnit tests under `android/jvm-tests/`. From the package directory, run `ANDROID_JAR=/path/to/android.jar gradle -p android/jvm-tests test`. These tests are not run in CI. Also verify the example build and device behavior. |
-| `permission_handler_apple` | XCTest tests under `example/ios/RunnerTests/`; run the example's `RunnerTests` target in Xcode. These tests are not run in CI. Also verify the example build and device behavior. |
+| `permission_handler_apple` | XCTest tests under `example/ios/RunnerTests/` and `example/macos/RunnerTests/`; run the example's `RunnerTests` target in Xcode (for macOS, after `flutter build macos` in the example). These tests are not run in CI. Also verify the example build and device behavior. |
 | `permission_handler_windows` | No tests. Verify through the example build, on a device for anything behavioral. |
 
 Because the workspace resolves siblings from local sources, a test run here uses
