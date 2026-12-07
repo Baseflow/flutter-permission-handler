@@ -8,7 +8,7 @@ environment:
 resolution: workspace
 dependencies:
   permission_handler_platform_interface: ^4.2.0
-  baseflow_plugin_template: ^2.1.2
+  baseflow_plugin_template: ^3.0.0
   flutter:
     sdk: flutter
   material_ui: ^1.0.0

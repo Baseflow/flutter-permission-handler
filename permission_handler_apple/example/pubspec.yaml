@@ -6,7 +6,7 @@ environment:
   flutter: ">=3.44.0"
 
 dependencies:
-  baseflow_plugin_template: ^2.1.1
+  baseflow_plugin_template: ^3.0.0
   permission_handler_apple: ^9.4.9
   permission_handler_platform_interface: ^4.3.2
   flutter:
