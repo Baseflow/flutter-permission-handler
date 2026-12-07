@@ -3,7 +3,7 @@
 On most operating systems, permissions aren't just granted to apps at install time.
 Rather, developers have to ask the user for permission while the app is running.
 
-This plugin provides a cross-platform (iOS, Android) API to request permissions and check their status.
+This plugin provides a cross-platform (iOS, Android, macOS) API to request permissions and check their status.
 You can also open the device's app settings so users can grant permission.  
 On Android, you can show a rationale for requesting permission.
 
@@ -11,7 +11,7 @@ See the [FAQ](#faq) section for more information on common questions when using 
 
 ## Setup
 
-While the permissions are being requested during runtime, you'll still need to tell the OS which permissions your app might potentially use. That requires adding permission configuration to Android* and iOS-specific files.
+While the permissions are being requested during runtime, you'll still need to tell the OS which permissions your app might potentially use. That requires adding permission configuration to Android*, iOS and macOS-specific files.
 
 <details>
 <summary>Android (click to expand)</summary>
@@ -297,6 +297,25 @@ The following lists the relationship between `Permission` and `The key of Info.p
 
 
 4. Clean & Rebuild
+
+</details>
+
+<details>
+<summary>macOS (click to expand)</summary>
+
+macOS 10.15 or later is supported, through CocoaPods: in apps with Swift Package Manager enabled,
+Flutter falls back to CocoaPods for this plugin on macOS.
+
+1. Enable the permissions your app uses in the `GCC_PREPROCESSOR_DEFINITIONS` block of
+   `macos/Podfile`, the same way as on iOS with CocoaPods.
+2. Add the matching usage descriptions to `macos/Runner/Info.plist`.
+3. In a sandboxed app, add the matching entitlements to `DebugProfile.entitlements` and
+   `Release.entitlements`.
+
+The [`permission_handler_apple` README](https://github.com/Baseflow/flutter-permission-handler/blob/main/permission_handler_apple/README.md#macos)
+lists the macro, `Info.plist` key and entitlement for each permission, and how macOS differs from
+iOS. The example app's [`macos/`](https://github.com/Baseflow/flutter-permission-handler/tree/main/permission_handler/example/macos)
+folder has a complete setup.
 
 </details>
 

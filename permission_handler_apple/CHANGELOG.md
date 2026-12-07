@@ -1,3 +1,8 @@
+## 9.8.0
+
+- Adds macOS support (macOS 10.15 and later, CocoaPods). See the README for the macros,
+  `Info.plist` keys and entitlements each permission needs, and how macOS differs from iOS.
+
 ## 9.7.0
 
 - Raises the minimum SDK to Dart 3.12 and Flutter 3.44.

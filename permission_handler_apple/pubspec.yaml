@@ -1,8 +1,8 @@
 name: permission_handler_apple
-description: Permission plugin for Flutter. This plugin provides the iOS API to request and check permissions.
+description: Permission plugin for Flutter. This plugin provides the iOS and macOS API to request and check permissions.
 repository: https://github.com/baseflow/flutter-permission-handler
 issue_tracker: https://github.com/Baseflow/flutter-permission-handler/issues
-version: 9.7.0
+version: 9.8.0
 
 environment:
   sdk: ^3.12.0
@@ -14,6 +14,8 @@ flutter:
     implements: permission_handler
     platforms:
       ios:
+        pluginClass: PermissionHandlerPlugin
+      macos:
         pluginClass: PermissionHandlerPlugin
 
 dependencies:

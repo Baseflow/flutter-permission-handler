@@ -136,6 +136,7 @@ jobs:
       example-build: |
         flutter build apk --release
         flutter build ios --release --no-codesign
+        flutter build macos --release
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 

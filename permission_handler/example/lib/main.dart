@@ -39,7 +39,17 @@ class _PermissionHandlerWidgetState extends State<PermissionHandlerWidget> {
       child: ListView(
         children: Permission.values
             .where((permission) {
-              if (Platform.isIOS) {
+              if (Platform.isMacOS &&
+                  (permission == Permission.mediaLibrary ||
+                      permission == Permission.sensors ||
+                      permission == Permission.assistant ||
+                      permission == Permission.backgroundRefresh ||
+                      // Needs Apple's restricted critical alerts entitlement.
+                      permission == Permission.criticalAlerts)) {
+                // Not available on macOS, or not in this example.
+                return false;
+              }
+              if (Platform.isIOS || Platform.isMacOS) {
                 return permission != Permission.unknown &&
                     permission != Permission.phone &&
                     permission != Permission.sms &&
