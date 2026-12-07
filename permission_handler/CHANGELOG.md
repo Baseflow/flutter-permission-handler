@@ -1,3 +1,12 @@
+## 13.1.1
+
+- Raises the minimum versions of the platform packages to the releases that require Dart 3.12 and Flutter 3.44:
+  - `permission_handler_android` 14.2.1, which fixes a `SecurityException` crash when another plugin's activity result arrives with the install packages request code (see issue [#1502](https://github.com/Baseflow/flutter-permission-handler/issues/1502)).
+  - `permission_handler_apple` 9.7.0.
+  - `permission_handler_html` 0.1.5.
+  - `permission_handler_platform_interface` 4.5.0.
+  - `permission_handler_windows` 0.2.6, which fixes compilation with `clang-cl`.
+
 ## 13.1.0
 
 - Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
