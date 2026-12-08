@@ -126,6 +126,16 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
                 return false;
             }
         } else if (requestCode == PermissionConstants.PERMISSION_CODE_REQUEST_INSTALL_PACKAGES) {
+            // This plugin only opens the install packages screen when REQUEST_INSTALL_PACKAGES is
+            // declared. Without it, the result belongs to someone else, and
+            // canRequestPackageInstalls() would throw a SecurityException.
+            final List<String> names = PermissionUtils.getManifestNames(
+                activity,
+                PermissionConstants.PERMISSION_GROUP_REQUEST_INSTALL_PACKAGES);
+            if (names == null || names.isEmpty()) {
+                return false;
+            }
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 status = activity.getPackageManager().canRequestPackageInstalls()
                     ? PermissionConstants.PERMISSION_STATUS_GRANTED

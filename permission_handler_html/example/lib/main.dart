@@ -1,5 +1,5 @@
 import 'package:baseflow_plugin_template/baseflow_plugin_template.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart';
 
 void main() {
@@ -12,12 +12,6 @@ void main() {
     ),
   );
 }
-
-///Defines the main theme color
-final MaterialColor themeMaterialColor =
-    BaseflowPluginExample.createMaterialColor(
-  const Color.fromRGBO(48, 49, 60, 1),
-);
 
 /// A Flutter application demonstrating the functionality of this plugin
 class PermissionHandlerWidget extends StatefulWidget {
@@ -85,7 +79,9 @@ class _PermissionState extends State<PermissionWidget> {
   }
 
   void _listenForPermissionStatus() async {
-    await _permissionHandler.checkPermissionStatus(widget._permission).then(
+    await _permissionHandler
+        .checkPermissionStatus(widget._permission)
+        .then(
           (status) => setState(() => _permissionStatus = status),
           onError: (error, st) => debugPrint('$error'),
         );
@@ -146,11 +142,13 @@ class _PermissionState extends State<PermissionWidget> {
   }
 
   Future<void> requestPermission(Permission permission) async {
-    await _permissionHandler.requestPermissions([permission]).then(
-      (status) => setState(() {
-        _permissionStatus = status[permission] ?? PermissionStatus.denied;
-      }),
-      onError: (error, st) => debugPrint('$error'),
-    );
+    await _permissionHandler
+        .requestPermissions([permission])
+        .then(
+          (status) => setState(() {
+            _permissionStatus = status[permission] ?? PermissionStatus.denied;
+          }),
+          onError: (error, st) => debugPrint('$error'),
+        );
   }
 }
