@@ -1,3 +1,7 @@
+## 0.2.8
+
+* Fixes `openAppSettings` throwing a `MissingPluginException`, and unknown methods returning `false` instead of `NotImplemented`.
+
 ## 0.2.7
 
 * Checks Windows microphone permission status through `AppCapability::Create(L"microphone")` in `checkPermissionStatus` and `requestPermissions` instead of always returning granted.

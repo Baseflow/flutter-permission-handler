@@ -146,7 +146,7 @@ void PermissionHandlerWindowsPlugin::HandleMethodCall(
     // clang-cl finds no Success() overload for the bare map; MSVC converts it implicitly.
     result->Success(EncodableValue(requestResults));
   } else if (methodName.compare("shouldShowRequestPermissionRationale") == 0
-          || methodName.compare("openAppSettings")) {
+          || methodName.compare("openAppSettings") == 0) {
     result->Success(EncodableValue(false));
   } else {
     result->NotImplemented();
