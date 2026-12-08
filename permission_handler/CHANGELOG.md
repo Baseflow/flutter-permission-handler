@@ -1,3 +1,21 @@
+## 13.1.1
+
+- Raises the minimum versions of the platform packages to the releases that require Dart 3.12 and Flutter 3.44:
+  - `permission_handler_android` 14.2.1, which fixes a `SecurityException` crash when another plugin's activity result arrives with the install packages request code (see issue [#1502](https://github.com/Baseflow/flutter-permission-handler/issues/1502)).
+  - `permission_handler_apple` 9.7.0.
+  - `permission_handler_html` 0.1.5.
+  - `permission_handler_platform_interface` 4.5.0.
+  - `permission_handler_windows` 0.2.6, which fixes compilation with `clang-cl`.
+
+## 13.1.0
+
+- Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
+## 13.0.3
+
+- Migrates the example app from `package:flutter/material.dart`, which Flutter 3.47 deprecated, to `package:material_ui`.
+- Raises the example app's Gradle to 9.3.1 and Android Gradle Plugin to 9.1.1, the minimum that Flutter 3.50 requires.
+
 ## 13.0.2
 
 - Updates the README to detect a permanent denial on Android from the result of `request()`, as `status` cannot detect it.

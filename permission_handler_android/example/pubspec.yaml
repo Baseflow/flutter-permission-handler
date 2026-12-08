@@ -2,13 +2,15 @@ name: permission_handler_android_example
 description: Demonstrates how to use the permission_handler_android plugin.
 
 environment:
-  sdk: ^3.7.0
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 resolution: workspace
 
 dependencies:
-  baseflow_plugin_template: ^2.1.2
+  baseflow_plugin_template: ^3.0.0
   flutter:
     sdk: flutter
+  material_ui: ^1.0.0
   permission_handler_platform_interface: ^4.4.0
   permission_handler_android:
     # When depending on this package from a real application you should use:
