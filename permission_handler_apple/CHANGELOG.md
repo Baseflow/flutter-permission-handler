@@ -1,3 +1,11 @@
+## 9.7.1
+
+- Fixes `Permission.location.status` and `Permission.location.isGranted` (and the `locationAlways` and
+  `locationWhenInUse` variants) blocking the main thread for seconds: the location authorization
+  status is now read off the main thread. The read waits for a synchronous reply from `locationd`,
+  which froze the app when `locationd` was slow to answer, typically right after the app became
+  active again (#1557).
+
 ## 9.7.0
 
 - Raises the minimum SDK to Dart 3.12 and Flutter 3.44.

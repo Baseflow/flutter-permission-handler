@@ -35,6 +35,17 @@ NSString *const UserDefaultPermissionRequestedKey = @"org.baseflow.permission_ha
     return [LocationPermissionStrategy permissionStatus:permission];
 }
 
+- (void)checkPermissionStatus:(PermissionGroup)permission completionHandler:(PermissionStatusHandler)completionHandler {
+    // `+[CLLocationManager authorizationStatus]` waits for a synchronous reply
+    // from `locationd`, which parks the calling thread for seconds when
+    // `locationd` is slow to answer (issue #1557). Read the status off the main
+    // thread and hand it back on the queue that answered; `PermissionManager`
+    // delivers the result on the main queue.
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        completionHandler([self checkPermissionStatus:permission]);
+    });
+}
+
 - (void)checkServiceStatus:(PermissionGroup)permission completionHandler:(ServiceStatusHandler)completionHandler {
     dispatch_async(dispatch_get_global_queue( DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         BOOL isEnabled = [CLLocationManager locationServicesEnabled];
