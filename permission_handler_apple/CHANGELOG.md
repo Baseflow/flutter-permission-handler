@@ -1,3 +1,11 @@
+## 9.7.2
+
+- Fixes `Permission.location.status` and `Permission.location.isGranted` (and the `locationAlways` and
+  `locationWhenInUse` variants) blocking the main thread for seconds: the location authorization
+  status is now read off the main thread. The read waits for a synchronous reply from `locationd`,
+  which froze the app when `locationd` was slow to answer, typically right after the app became
+  active again (#1557).
+
 ## 9.7.1
 
 - Fixes `requestPermissions` intermittently failing with `ERROR_ALREADY_REQUESTING_PERMISSIONS`
