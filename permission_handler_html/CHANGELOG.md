@@ -1,3 +1,8 @@
+## 0.1.5+1
+
+* Fixes `Permission.notification.request()` returning `PermissionStatus.permanentlyDenied` when the user dismisses the notification prompt without choosing. A dismissed prompt can be shown again, so it now returns `PermissionStatus.denied`, which matches what `Permission.notification.status` reports afterwards.
+* Fixes `Permission.notification.request()` throwing a `TypeError` in browsers that do not expose the Notification API, such as Safari on iOS outside a Home Screen web app. It now returns `PermissionStatus.permanentlyDenied`, as the camera and microphone requests already do when `navigator.mediaDevices` is unavailable.
+
 ## 0.1.5
 
 * Raises the minimum SDK to Dart 3.12 and Flutter 3.44.

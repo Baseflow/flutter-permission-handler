@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
@@ -134,10 +135,14 @@ class WebDelegate {
     return true;
   }
 
-  Future<bool> _requestNotificationPermission() async {
-    return web.Notification.requestPermission().toDart.then(
-      (permission) => (permission == "granted".toJS),
-    );
+  Future<PermissionStatus> _requestNotificationPermission() async {
+    // Safari on iOS only exposes the Notification API to Home Screen web apps.
+    if (!web.window.has('Notification')) {
+      return PermissionStatus.permanentlyDenied;
+    }
+
+    final permission = await web.Notification.requestPermission().toDart;
+    return _toPermissionStatus(permission.toDart);
   }
 
   Future<bool> _requestLocationPermission() async {
@@ -160,10 +165,15 @@ class WebDelegate {
   Future<PermissionStatus> _requestSingularPermission(
     Permission permission,
   ) async {
+    // The Notification API reports a dismissed prompt ('default') separately
+    // from a blocked one ('denied'), so it maps to a status directly.
+    if (permission == Permission.notification) {
+      return _requestNotificationPermission();
+    }
+
     bool permissionGranted = switch (permission) {
       Permission.microphone => await _requestMicrophonePermission(),
       Permission.camera => await _requestCameraPermission(),
-      Permission.notification => await _requestNotificationPermission(),
       Permission.location => await _requestLocationPermission(),
       _ => throw UnsupportedError(
         'The ${permission.toString()} permission is currently not supported on web.',
