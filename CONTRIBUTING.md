@@ -54,4 +54,6 @@ Open one pull request per package. Each package has its own version and is relea
 
 Check the constraints by hand. This repository is a pub workspace that resolves its packages from source, so CI passes even when a constraint is too low. CI only catches a constraint that excludes the version in the repository.
 
+The only exception is a breaking version bump. The workspace cannot resolve while a constraint in another package or an example app excludes the new version, so raise those constraints in the same pull request. Change nothing else in the other packages: their version bump and changelog entry go in their own pull requests.
+
 You can open the later pull requests while you wait, but keep them as drafts until the package they need is on pub.dev. Describe the whole change in the first pull request and link the others to it.

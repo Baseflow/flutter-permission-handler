@@ -349,6 +349,13 @@ Merge and publish them in this order:
    versions from steps 1 and 2. Check `0.x` packages in particular: `^0.2.6` does
    not allow `0.3.0`.
 
+The only exception is a breaking version bump. The workspace cannot resolve while
+a constraint in another package or an example app excludes the new version, so
+raise those constraints in the same pull request. Change nothing else in the other
+packages: their version bump and changelog entry go in their own pull requests.
+Don't publish a package whose constraint was raised this way until the bumped
+package is on pub.dev.
+
 While preparing them:
 
 - Check every sibling constraint by hand. The workspace resolves siblings from
@@ -357,9 +364,11 @@ While preparing them:
 - Keep a later pull request a draft until the package it needs is on pub.dev,
   even when its CI is green.
 - Don't combine packages in one pull request, even though they build together in
-  the workspace.
+  the workspace. Only the constraint updates for a breaking version bump may touch
+  other packages.
 - Never commit path overrides (`dependency_overrides` or `pubspec_overrides.yaml`).
-- Don't raise a constraint to a version that is not on pub.dev yet.
+- Don't raise a constraint to a version that is not on pub.dev yet, except in the
+  pull request that makes the breaking version bump.
 - List the merge order in each pull request body. Describe the whole change in the
   first pull request and link the others to it.
 
@@ -393,7 +402,8 @@ The template's Pre-launch Checklist, verbatim:
 
 And for this repo specifically:
 
-- [ ] This PR changes exactly one package
+- [ ] This PR changes exactly one package, apart from
+      [constraint updates for a breaking version bump](#changes-that-span-packages)
 - [ ] No permission integer was renumbered or reused, and the channel name is unchanged
 - [ ] For `permission_handler_html`, format, analyze and the example build were
       run locally, since no workflow runs them
