@@ -1,0 +1,79 @@
+version: 2
+
+# One pull request per package per month.
+multi-ecosystem-groups:
+  permission_handler_android:
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "[permission_handler_android]"
+  permission_handler:
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "[permission_handler]"
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "platform: ci"
+    groups:
+      github-actions:
+        patterns: ["*"]
+    # Workflows pin major tags, which already pick up minor and patch releases.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+
+  # A pub workspace can only be updated from its root, so all packages share
+  # one pull request.
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      dart-workspace:
+        patterns: ["*"]
+
+  # permission_handler_android
+  - package-ecosystem: "gradle"
+    directory: "/permission_handler_android/android"
+    patterns: ["*"]
+    multi-ecosystem-group: "permission_handler_android"
+    ignore:
+      - dependency-name: "com.android.tools.build:gradle"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "junit:junit"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "org.mockito:*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "androidx.test:*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+  - package-ecosystem: "gradle"
+    directory: "/permission_handler_android/android/jvm-tests"
+    patterns: ["*"]
+    multi-ecosystem-group: "permission_handler_android"
+    ignore:
+      - dependency-name: "org.junit*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+  - package-ecosystem: "gradle"
+    directory: "/permission_handler_android/example/android"
+    patterns: ["*"]
+    multi-ecosystem-group: "permission_handler_android"
+    ignore:
+      - dependency-name: "dev.flutter.flutter-plugin-loader"
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+
+  # permission_handler
+  - package-ecosystem: "gradle"
+    directory: "/permission_handler/example/android"
+    patterns: ["*"]
+    multi-ecosystem-group: "permission_handler"
+    ignore:
+      - dependency-name: "dev.flutter.flutter-plugin-loader"
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
