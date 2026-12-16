@@ -183,8 +183,8 @@ native constant files above, implement it on each platform that supports it
 (Android `PermissionManager`, an iOS strategy class plus its `PERMISSION_*`
 macro, its `Info.plist` key mapping in `Package.swift` and the README, the
 Windows handler, `WebDelegate`), and document the manifest or plist entries in
-`permission_handler/README.md`. Each package is its own pull request and its own
-release, platform interface first.
+`permission_handler/README.md`. Split it into pull requests as described in
+[Changes that span packages](#changes-that-span-packages).
 
 Traps:
 
@@ -333,6 +333,36 @@ change needs a major version and a README and changelog callout. For the
 platform interface, follow the Flutter guidance on
 [platform interface breaking changes](https://flutter.dev/go/platform-interface-breaking-changes).
 
+### Changes that span packages
+
+Open one pull request per package and skip any package the change does not touch.
+Merge and publish them in this order:
+
+1. `permission_handler_platform_interface`. The other packages depend on it.
+2. The platform packages: `permission_handler_android`,
+   `permission_handler_apple`, `permission_handler_html`,
+   `permission_handler_windows`. They do not depend on each other, so their order
+   does not matter. If one uses something new from the platform interface, raise
+   its `permission_handler_platform_interface` constraint to the version that
+   added it.
+3. `permission_handler`, the app-facing package. Raise its constraints to the new
+   versions from steps 1 and 2. Check `0.x` packages in particular: `^0.2.6` does
+   not allow `0.3.0`.
+
+While preparing them:
+
+- Check every sibling constraint by hand. The workspace resolves siblings from
+  source, so CI passes even when a constraint is too low. CI only catches a
+  constraint that excludes the sibling's version in this repository.
+- Keep a later pull request a draft until the package it needs is on pub.dev,
+  even when its CI is green.
+- Don't combine packages in one pull request, even though they build together in
+  the workspace.
+- Never commit path overrides (`dependency_overrides` or `pubspec_overrides.yaml`).
+- Don't raise a constraint to a version that is not on pub.dev yet.
+- List the merge order in each pull request body. Describe the whole change in the
+  first pull request and link the others to it.
+
 ### PR description style
 
 The [PR template](.github/PULL_REQUEST_TEMPLATE.md) has no headings: it opens
@@ -380,10 +410,10 @@ pull request already bumped its own package's version and added its changelog
 entry, so there is no separate release-prep pull request.
 
 When a release depends on a sibling's new version (an implementation handling a
-new permission, or the app-facing package using a new interface method), publish
-the dependency first and raise the constraint in a pull request before releasing
-the dependent package. The workspace hides a missing constraint bump locally,
-because it resolves siblings from source.
+new permission, or the app-facing package using a new interface method), follow
+the order in [Changes that span packages](#changes-that-span-packages). The
+workspace hides a missing constraint bump locally and in CI, because it resolves
+siblings from source.
 
 `CHANGELOG.md` uses `## x.y.z` headings with no date and a flat list of `-`
 bullets, newest first, with no `## [Unreleased]` section. Match that format.
