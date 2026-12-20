@@ -23,7 +23,10 @@ java {
 sourceSets {
     main {
         java.setSrcDirs(listOf("../src/main/java"))
-        java.include("com/baseflow/permissionhandler/BluetoothPermissionSelector.java")
+        java.include(
+            "com/baseflow/permissionhandler/BluetoothPermissionSelector.java",
+            "com/baseflow/permissionhandler/PermissionResultResolver.java",
+        )
     }
 }
 

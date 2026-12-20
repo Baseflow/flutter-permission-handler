@@ -60,6 +60,12 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
      */
     private Map<Integer, Integer> requestResults;
     /**
+     * The permission groups requested by the current request. Used to resolve results when
+     * Android reports a cancelled request with empty arrays.
+     */
+    @NonNull
+    private List<Integer> requestedPermissions = new ArrayList<>();
+    /**
      * The output of {@link ActivityCompat#shouldShowRequestPermissionRationale(Activity, String)}
      * for every runtime permission requested through
      * {@link this#requestPermissions(List, RequestPermissionsSuccessCallback, ErrorCallback)},
@@ -173,7 +179,9 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
 
         // Post result if all requests have been handled.
         if (successCallback != null && pendingRequestCount == 0) {
-            this.successCallback.onSuccess(requestResults);
+            final RequestPermissionsSuccessCallback callback = this.successCallback;
+            this.successCallback = null;
+            callback.onSuccess(requestResults);
         }
         return true;
     }
@@ -195,8 +203,15 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
 
         if (permissions.length == 0 && grantResults.length == 0) {
             pendingRequestCount = 0;
-            Log.w(PermissionConstants.LOG_TAG, "onRequestPermissionsResult is called without results. This is probably caused by interfering request codes. If you see this error, please file an issue in flutter-permission-handler, including a list of plugins used by this application: https://github.com/Baseflow/flutter-permission-handler/issues");
-            return false;
+            Log.w(PermissionConstants.LOG_TAG, "onRequestPermissionsResult is called without results. This is probably caused by interfering request codes. Resolving pending request with current permission status. If you see this error, please file an issue in flutter-permission-handler, including a list of plugins used by this application: https://github.com/Baseflow/flutter-permission-handler/issues");
+            final RequestPermissionsSuccessCallback callback = this.successCallback;
+            this.successCallback = null;
+            PermissionResultResolver.completeWithCurrentStatuses(
+                requestedPermissions,
+                requestResults,
+                this::determinePermissionStatus,
+                callback == null ? null : callback::onSuccess);
+            return true;
         }
 
         // Calendar permissions are split between WRITE and READ in Android, and split between WRITE
@@ -302,7 +317,9 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
 
         // Post result if all requests have been handled.
         if (successCallback != null && pendingRequestCount == 0) {
-            this.successCallback.onSuccess(requestResults);
+            final RequestPermissionsSuccessCallback callback = this.successCallback;
+            this.successCallback = null;
+            callback.onSuccess(requestResults);
         }
         return true;
     }
@@ -378,6 +395,7 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
 
         this.successCallback = successCallback;
         this.requestResults = new HashMap<>();
+        this.requestedPermissions = new ArrayList<>(permissions);
         this.shouldShowRationaleBeforeRequest = new HashMap<>();
         this.pendingRequestCount = 0; // sanity check
 
@@ -475,7 +493,9 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
 
         // Post results immediately if no requests are pending.
         if (this.successCallback != null && pendingRequestCount == 0) {
-            this.successCallback.onSuccess(requestResults);
+            final RequestPermissionsSuccessCallback callback = this.successCallback;
+            this.successCallback = null;
+            callback.onSuccess(requestResults);
         }
     }
 
