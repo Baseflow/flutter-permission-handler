@@ -1,27 +1,48 @@
 package com.baseflow.permissionhandler;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
 
-/** Completes a permission request whose results were not reported by Android. */
+/** Android returns one runtime batch and a separate activity result per special permission. */
 final class PermissionResultResolver {
-    private PermissionResultResolver() {}
+    private final List<Integer> runtimeGroups = new ArrayList<>();
+    private final List<Integer> specialCodes = new ArrayList<>();
 
-    static void completeWithCurrentStatuses(
-        List<Integer> requestedPermissions,
+    void addRuntime(int group) {
+        runtimeGroups.add(group);
+    }
+
+    void addSpecial(int requestCode) {
+        specialCodes.add(requestCode);
+    }
+
+    boolean finishSpecial(int requestCode) {
+        return specialCodes.remove(Integer.valueOf(requestCode));
+    }
+
+    boolean hasRuntime() {
+        return !runtimeGroups.isEmpty();
+    }
+
+    boolean isPending() {
+        return hasRuntime() || !specialCodes.isEmpty();
+    }
+
+    void finishRuntime() {
+        runtimeGroups.clear();
+    }
+
+    void cancelRuntime(
         Map<Integer, Integer> requestResults,
-        IntUnaryOperator currentStatusResolver,
-        Consumer<Map<Integer, Integer>> callback
+        IntUnaryOperator currentStatusResolver
     ) {
-        for (Integer permission : requestedPermissions) {
+        for (Integer permission : runtimeGroups) {
             if (!requestResults.containsKey(permission)) {
                 requestResults.put(permission, currentStatusResolver.applyAsInt(permission));
             }
         }
-        if (callback != null) {
-            callback.accept(requestResults);
-        }
+        finishRuntime();
     }
 }

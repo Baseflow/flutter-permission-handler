@@ -1,7 +1,8 @@
 package com.baseflow.permissionhandler;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,26 +17,25 @@ class PermissionResultResolverTest {
     private static final int DENIED = 0;
     private static final int GRANTED = 1;
 
+    private static final int OVERLAY_CODE = 42;
+    private final PermissionResultResolver pending = new PermissionResultResolver();
+
     @Test
-    void emptyResultResolvesRequestedPermissionsAndRepliesOnce() {
+    void emptyResultResolvesRequestedPermissions() {
         List<Integer> requested = List.of(LOCATION, NOTIFICATION);
         Map<Integer, Integer> results = new HashMap<>();
         List<Integer> queried = new ArrayList<>();
-        List<Map<Integer, Integer>> replies = new ArrayList<>();
-
-        PermissionResultResolver.completeWithCurrentStatuses(
-            requested,
+        requested.forEach(pending::addRuntime);
+        pending.cancelRuntime(
             results,
             permission -> {
                 queried.add(permission);
                 return DENIED;
-            },
-            replies::add);
+            });
 
         assertEquals(requested, queried);
         assertEquals(Map.of(LOCATION, DENIED, NOTIFICATION, DENIED), results);
-        assertEquals(1, replies.size());
-        assertSame(results, replies.get(0));
+        assertFalse(pending.isPending());
     }
 
     @Test
@@ -43,51 +43,63 @@ class PermissionResultResolverTest {
         Map<Integer, Integer> results = new HashMap<>();
         results.put(LOCATION, GRANTED);
         List<Integer> queried = new ArrayList<>();
-        List<Map<Integer, Integer>> replies = new ArrayList<>();
-
-        PermissionResultResolver.completeWithCurrentStatuses(
-            List.of(LOCATION, CAMERA),
+        pending.addRuntime(LOCATION);
+        pending.addRuntime(CAMERA);
+        pending.cancelRuntime(
             results,
             permission -> {
                 queried.add(permission);
                 return DENIED;
-            },
-            replies::add);
+            });
 
         assertEquals(List.of(CAMERA), queried);
         assertEquals(Map.of(LOCATION, GRANTED, CAMERA, DENIED), results);
-        assertEquals(1, replies.size());
+        assertFalse(pending.isPending());
     }
 
     @Test
-    void emptyResultWithoutCallbackDoesNotFail() {
+    void cancelledCameraWaitsForOverlayAndLateResultCannotFinishNextRequest() {
         Map<Integer, Integer> results = new HashMap<>();
+        pending.addRuntime(CAMERA);
+        pending.addSpecial(OVERLAY_CODE);
+        pending.cancelRuntime(results, permission -> DENIED);
+        assertEquals(Map.of(CAMERA, DENIED), results);
+        assertFalse(pending.hasRuntime());
+        assertTrue(pending.isPending());
+        assertTrue(pending.finishSpecial(OVERLAY_CODE));
+        assertFalse(pending.isPending());
 
-        PermissionResultResolver.completeWithCurrentStatuses(
-            List.of(LOCATION),
-            results,
-            permission -> DENIED,
-            null);
+        pending.addRuntime(LOCATION);
+        assertFalse(pending.finishSpecial(OVERLAY_CODE));
+        assertTrue(pending.isPending());
+        pending.finishRuntime();
+        assertFalse(pending.isPending());
+    }
 
-        assertEquals(Map.of(LOCATION, DENIED), results);
+    @Test
+    void overlayFirstStillWaitsForCamera() {
+        pending.addSpecial(OVERLAY_CODE);
+        pending.addRuntime(CAMERA);
+        assertTrue(pending.finishSpecial(OVERLAY_CODE));
+        assertTrue(pending.isPending());
+        pending.cancelRuntime(new HashMap<>(), permission -> DENIED);
+        assertFalse(pending.isPending());
     }
 
     @Test
     void emptyResultResolvesDuplicateRequestOnce() {
         Map<Integer, Integer> results = new HashMap<>();
         List<Integer> queried = new ArrayList<>();
-        List<Map<Integer, Integer>> replies = new ArrayList<>();
-
-        PermissionResultResolver.completeWithCurrentStatuses(
-            List.of(LOCATION, LOCATION),
+        pending.addRuntime(LOCATION);
+        pending.addRuntime(LOCATION);
+        pending.cancelRuntime(
             results,
             permission -> {
                 queried.add(permission);
                 return DENIED;
-            },
-            replies::add);
+            });
 
         assertEquals(List.of(LOCATION), queried);
-        assertEquals(1, replies.size());
+        assertFalse(pending.isPending());
     }
 }
