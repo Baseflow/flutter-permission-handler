@@ -1,3 +1,7 @@
+## 14.2.2
+
+- Fixes `Permission.request()` never completing when Android reports a cancelled permission request with empty arrays. The pending request now completes with the current status of each requested permission. See [#1618](https://github.com/Baseflow/flutter-permission-handler/issues/1618).
+
 ## 14.2.1
 
 - Fixes a `SecurityException` crash in `onActivityResult` when an activity result with the install packages request code arrives and the app does not declare `REQUEST_INSTALL_PACKAGES`. The plugin only opens that screen when the permission is declared, so such a result belongs to another plugin and is now left to it. See [#1502](https://github.com/Baseflow/flutter-permission-handler/issues/1502).

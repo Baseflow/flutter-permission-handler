@@ -41,14 +41,7 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
     private RequestPermissionsSuccessCallback successCallback;
     @Nullable
     private Activity activity;
-    /**
-     * The number of pending permission requests.
-     * <p>
-     * This number is set by {@link this#requestPermissions(List, RequestPermissionsSuccessCallback, ErrorCallback)}
-     * and then reduced when receiving results in {@link this#onActivityResult(int, int, Intent)}
-     * and {@link this#onRequestPermissionsResult(int, String[], int[])}.
-     */
-    private int pendingRequestCount;
+    private final PermissionResultResolver pending = new PermissionResultResolver();
     /**
      * The results of resolved permission requests.
      * <p>
@@ -84,12 +77,8 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
             return false;
         }
 
-        // The [onActivityResult] with a [requestResult] that is `null` when the Application was
-        // terminated while not in the foreground with a permission request in progress (e.g. when
-        // Android decides to kill apps while requesting one of the special permissions). In these
-        // cases we should casually return and make sure the `pendingRequestCount` is set to `0`.
+        // Ignore results after process recreation.
         if (requestResults == null) {
-            pendingRequestCount = 0;
             return false;
         }
 
@@ -168,14 +157,20 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
             return false;
         }
 
-        requestResults.put(permission, status);
-        pendingRequestCount--;
-
-        // Post result if all requests have been handled.
-        if (successCallback != null && pendingRequestCount == 0) {
-            this.successCallback.onSuccess(requestResults);
+        if (!pending.finishSpecial(requestCode)) {
+            return false;
         }
+        requestResults.put(permission, status);
+        completeIfReady();
         return true;
+    }
+
+    private void completeIfReady() {
+        if (successCallback != null && !pending.isPending()) {
+            final RequestPermissionsSuccessCallback callback = this.successCallback;
+            this.successCallback = null;
+            callback.onSuccess(requestResults);
+        }
     }
 
     @Override
@@ -184,19 +179,15 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
         @NonNull String[] permissions,
         @NonNull int[] grantResults) {
 
-        if (requestCode != PermissionConstants.PERMISSION_CODE) {
-            pendingRequestCount = 0;
-            return false;
-        }
-
-        if (requestResults == null) {
+        if (requestCode != PermissionConstants.PERMISSION_CODE || !pending.hasRuntime() || requestResults == null) {
             return false;
         }
 
         if (permissions.length == 0 && grantResults.length == 0) {
-            pendingRequestCount = 0;
-            Log.w(PermissionConstants.LOG_TAG, "onRequestPermissionsResult is called without results. This is probably caused by interfering request codes. If you see this error, please file an issue in flutter-permission-handler, including a list of plugins used by this application: https://github.com/Baseflow/flutter-permission-handler/issues");
-            return false;
+            Log.w(PermissionConstants.LOG_TAG, "onRequestPermissionsResult is called without results. This is probably caused by interfering request codes. Resolving pending request with current permission status. If you see this error, please file an issue in flutter-permission-handler, including a list of plugins used by this application: https://github.com/Baseflow/flutter-permission-handler/issues");
+            pending.cancelRuntime(requestResults, this::determinePermissionStatus);
+            completeIfReady();
+            return true;
         }
 
         // Calendar permissions are split between WRITE and READ in Android, and split between WRITE
@@ -298,12 +289,8 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
             }
         }
 
-        pendingRequestCount -= grantResults.length;
-
-        // Post result if all requests have been handled.
-        if (successCallback != null && pendingRequestCount == 0) {
-            this.successCallback.onSuccess(requestResults);
-        }
+        pending.finishRuntime();
+        completeIfReady();
         return true;
     }
 
@@ -360,7 +347,7 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
         List<Integer> permissions,
         RequestPermissionsSuccessCallback successCallback,
         ErrorCallback errorCallback) {
-        if (pendingRequestCount > 0) {
+        if (pending.isPending()) {
             errorCallback.onError(
                 "PermissionHandler.PermissionManager",
                 "A request for permissions is already running, please wait for it to finish before doing another request (note that you can request multiple permissions at the same time).");
@@ -379,7 +366,6 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
         this.successCallback = successCallback;
         this.requestResults = new HashMap<>();
         this.shouldShowRationaleBeforeRequest = new HashMap<>();
-        this.pendingRequestCount = 0; // sanity check
 
         ArrayList<String> permissionsToRequest = new ArrayList<>();
         for (Integer permission : permissions) {
@@ -447,13 +433,13 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
                 if (isValidManifest) {
                     permissionsToRequest.add(Manifest.permission.WRITE_CALENDAR);
                     permissionsToRequest.add(Manifest.permission.READ_CALENDAR);
-                    pendingRequestCount += 2;
+                    pending.addRuntime(permission);
                 } else {
                     requestResults.put(permission, PermissionConstants.PERMISSION_STATUS_DENIED);
                 }
             } else {
                 permissionsToRequest.addAll(names);
-                pendingRequestCount += names.size();
+                pending.addRuntime(permission);
             }
         }
 
@@ -474,9 +460,7 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
         }
 
         // Post results immediately if no requests are pending.
-        if (this.successCallback != null && pendingRequestCount == 0) {
-            this.successCallback.onSuccess(requestResults);
-        }
+        completeIfReady();
     }
 
     /**
@@ -663,7 +647,7 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
             intent.setData(Uri.parse("package:" + packageName));
         }
         activity.startActivityForResult(intent, requestCode);
-        pendingRequestCount++;
+        pending.addSpecial(requestCode);
     }
 
     void shouldShowRequestPermissionRationale(
