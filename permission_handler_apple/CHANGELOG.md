@@ -1,3 +1,8 @@
+## 9.7.2
+
+- Adds the `FlutterFramework` dependency to the Swift package, which future Flutter versions will
+  require (#1585).
+
 ## 9.7.1
 
 - Fixes `requestPermissions` intermittently failing with `ERROR_ALREADY_REQUESTING_PERMISSIONS`
