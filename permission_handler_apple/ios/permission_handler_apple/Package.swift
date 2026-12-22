@@ -726,11 +726,15 @@ let package = Package(
     products: [
         .library(name: "permission-handler-apple", targets: ["permission_handler_apple"]),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(name: "FlutterFramework", path: "../FlutterFramework"),
+    ],
     targets: [
         .target(
             name: "permission_handler_apple",
-            dependencies: [],
+            dependencies: [
+                .product(name: "FlutterFramework", package: "FlutterFramework"),
+            ],
             path: "Sources/permission_handler_apple",
             resources: [
                 .process("PrivacyInfo.xcprivacy"),
