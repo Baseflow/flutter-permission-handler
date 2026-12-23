@@ -24,8 +24,8 @@ import 'dart:io';
 import 'package:yaml/yaml.dart';
 
 const _configName = 'permission_handler.yaml';
-const _selectionPath = 'ios/Flutter/permission_handler.selected';
-const _resolvedPath = 'ios/Flutter/permission_handler.resolved.json';
+const _selectionName = 'permission_handler.selected';
+const _resolvedName = 'permission_handler.resolved.json';
 
 /// Caches that keep a previously evaluated manifest alive.
 ///
@@ -106,7 +106,7 @@ void main(List<String> args) {
 
   _writeResolved(appRoot, config);
 
-  final selection = File('${appRoot.path}/$_selectionPath');
+  final selection = File('${_generatedDir(appRoot)}/$_selectionName');
   selection.parent.createSync(recursive: true);
   selection.writeAsStringSync('$flavor\n');
 
@@ -132,6 +132,15 @@ void main(List<String> args) {
         : 'Cleared ${cleared.length} cache location(s) so the manifest is '
               're-evaluated on the next build.',
   );
+  if (!_hasIosDir(appRoot) &&
+      !cleared.any((path) => _derivedDataSubpaths.any(path.endsWith))) {
+    stdout.writeln(
+      '\nWarning: no Xcode caches of the host app were found. That is expected '
+      'if it was not built since the last time you ran this command. Otherwise '
+      'its next build keeps the permissions of the previous flavor: pass the '
+      'directory that contains its SourcePackages with --derived-data=<path>.',
+    );
+  }
 }
 
 class _Flavor {
@@ -148,12 +157,30 @@ class _Config {
   final Map<String, _Flavor> flavors;
 }
 
-/// Walk up looking for a Flutter app: a pubspec.yaml next to an Xcode project.
+bool _hasIosDir(Directory root) => Directory('${root.path}/ios').existsSync();
+
+/// The directory holding the iOS project of the Flutter project at [root].
+///
+/// Package.swift picks it by the same rule, see `iosDirectory(in:)` there.
+String _iosDir(Directory root) =>
+    '${root.path}/${_hasIosDir(root) ? 'ios' : '.ios'}';
+
+/// The directory the selection and the generated translation are written to.
+///
+/// Flutter deletes and recreates the `.ios/` of a module, which would drop the
+/// selection, so a module keeps it in `.dart_tool/`. Package.swift and
+/// verify_flavor_selection.sh read it from the same place.
+String _generatedDir(Directory root) => _hasIosDir(root)
+    ? '${root.path}/ios/Flutter'
+    : '${root.path}/.dart_tool/permission_handler_apple';
+
+/// Walk up looking for a Flutter app or module: a pubspec.yaml next to an
+/// Xcode project.
 Directory _findAppRoot(String? override) {
   var dir = Directory(override ?? Directory.current.path).absolute;
   for (var i = 0; i < 12; i++) {
     final hasPubspec = File('${dir.path}/pubspec.yaml').existsSync();
-    final iosDir = Directory('${dir.path}/ios');
+    final iosDir = Directory(_iosDir(dir));
     final hasProject =
         iosDir.existsSync() &&
         iosDir.listSync().any((e) => e.path.endsWith('.xcodeproj'));
@@ -164,7 +191,8 @@ Directory _findAppRoot(String? override) {
   }
   _fail(
     'Could not find a Flutter app (a pubspec.yaml next to ios/*.xcodeproj) '
-    'from ${override ?? Directory.current.path}. Pass --app=<path>.',
+    'from ${override ?? Directory.current.path}. Pass --app=<path>. In a '
+    'Flutter module, run `flutter pub get` first to generate .ios/.',
   );
 }
 
@@ -259,7 +287,7 @@ _Config _readConfig(File configFile) {
 /// and verify_flavor_selection.sh already parse, and this file is not
 /// user-facing.
 void _writeResolved(Directory appRoot, _Config config) {
-  final resolved = File('${appRoot.path}/$_resolvedPath');
+  final resolved = File('${_generatedDir(appRoot)}/$_resolvedName');
   resolved.parent.createSync(recursive: true);
   resolved.writeAsStringSync(
     const JsonEncoder.withIndent('  ').convert({
@@ -320,6 +348,10 @@ List<String> _clearCaches(Directory appRoot, String? derivedDataOverride) {
 /// directory name would clear unrelated apps' caches. Each DerivedData
 /// directory records the workspace it belongs to in its `info.plist`; match on
 /// that instead.
+///
+/// A module is built by the workspace of its host app, which can be anywhere.
+/// Match on the local packages that workspace resolved: those of the module are
+/// inside [appRoot].
 List<Directory> _derivedDataDirs(Directory appRoot, String? override) {
   if (override != null) return [Directory(override)];
 
@@ -328,8 +360,10 @@ List<Directory> _derivedDataDirs(Directory appRoot, String? override) {
   final root = Directory('$home/Library/Developer/Xcode/DerivedData');
   if (!root.existsSync()) return const [];
 
-  final iosDir = '${appRoot.resolveSymbolicLinksSync()}/ios';
+  final appPath = appRoot.resolveSymbolicLinksSync();
+  final iosDir = '$appPath/ios';
   return root.listSync().whereType<Directory>().where((dir) {
+    if (!_hasIosDir(appRoot)) return _resolvedPackageIn(dir, appPath);
     final info = File('${dir.path}/info.plist');
     if (!info.existsSync()) return false;
     final match = RegExp(
@@ -338,6 +372,24 @@ List<Directory> _derivedDataDirs(Directory appRoot, String? override) {
     final workspace = match?.group(1);
     return workspace != null && workspace.startsWith(iosDir);
   }).toList();
+}
+
+/// Whether the workspace of [derivedData] resolved a local package in [appPath].
+///
+/// Xcode records a path the way the host project spells it, which can differ in
+/// case, symlinks and Unicode normalization, so resolve it before comparing.
+bool _resolvedPackageIn(Directory derivedData, String appPath) {
+  final state = File('${derivedData.path}/SourcePackages/workspace-state.json');
+  if (!state.existsSync()) return false;
+  return RegExp(r'"(?:location|path)"\s*:\s*("(?:[^"\\]|\\.)*")')
+      .allMatches(state.readAsStringSync())
+      .map((m) => Directory(jsonDecode(m.group(1)!) as String))
+      .any(
+        (package) =>
+            package.path.startsWith('$appPath/') ||
+            package.existsSync() &&
+                package.resolveSymbolicLinksSync().startsWith('$appPath/'),
+      );
 }
 
 Never _fail(String message) {

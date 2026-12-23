@@ -23,6 +23,12 @@ present. `INFOPLIST_FILE` is read from your Xcode project and `.xcconfig` files,
 build-configuration and flavor specific plists (`Info-Debug.plist`, `Info-dev.plist`,
 `Runner/Info-$(CONFIGURATION).plist`, …) are all picked up.
 
+In a Flutter module without an `ios` directory, the `Info.plist` files are read from the generated
+`.ios` directory. Flutter recreates that directory when `pubspec.yaml` or the Flutter version
+changes, which discards keys you added there. Set
+[`PERMISSION_HANDLER_INFO_PLIST`](#environment-variables) to the `Info.plist` of your host app to
+avoid depending on it.
+
 **Keys are merged across every configuration.** A package manifest is evaluated once and cannot
 vary its settings per build configuration, so a permission declared only in `Info-dev.plist` is
 compiled into your release binary too. Declare flavors (below) when that matters.
@@ -147,6 +153,47 @@ Add these to your `.gitignore` — one records a local choice, the other is gene
 ```
 ios/Flutter/permission_handler.selected
 ios/Flutter/permission_handler.resolved.json
+```
+
+#### Flutter modules
+
+Flavors also work in a Flutter module that is added to a native app with
+`flutter build swift-package`. Put `permission_handler.yaml` next to the `pubspec.yaml` of the
+module and run `select` from the module. `configurations` lists the build configurations of the host
+app. The permissions are resolved when the host app builds, so you don't have to rebuild the Swift
+package after selecting another flavor.
+
+- **Don't point `info-plist` at a file in `.ios`.** Flutter deletes and recreates that directory when
+  `pubspec.yaml` or the Flutter version changes. Use the `Info.plist` of the host app, for example
+  `../MyApp/MyApp/Info-dev.plist`, or a file you commit in the module. Don't create an `ios` directory
+  for it: Flutter would then use that instead of `.ios`. The usage descriptions have to be in the file
+  itself, `INFOPLIST_KEY_*` build settings are not read.
+- **Don't set `PERMISSION_HANDLER_INFO_PLIST` or `PERMISSION_HANDLER_FLAVOR`.** They override what you
+  selected, in every project you build after `launchctl setenv`, and the build phase below cannot
+  detect that. Clear them with `launchctl unsetenv`. You don't need them for builds started from
+  Xcode.app either, because the module is found from the location of the Swift package.
+- **The selection is kept in `.dart_tool/permission_handler_apple`**, so it survives that. The
+  `.gitignore` of a module already excludes `.dart_tool/`. `flutter clean` deletes it together with the
+  Swift package: run `flutter pub get`, `flutter build swift-package` and `select` again afterwards.
+- **`select` finds the host app through DerivedData** and clears its caches. It warns when it finds
+  none. If the host app builds with a custom DerivedData location, pass the directory in it that
+  contains `SourcePackages`, for example `--derived-data=/path/to/DerivedData/MyApp-abcdef`.
+  Otherwise Xcode keeps the permissions of the previous flavor, and the build phase below cannot
+  detect that.
+- **Keep the Swift package inside the module**, which is where Flutter writes it by default. The
+  module cannot be found from a package elsewhere, so no permissions are compiled in. Set
+  [`PERMISSION_HANDLER_CONFIG`](#environment-variables) to the `permission_handler.yaml` of the
+  module in that case, and pass `--derived-data` to `select`.
+
+To fail the build on a stale selection, add this **Run Script** build phase to the host app instead of
+the one above. Set `MODULE` to your module and `PLUGIN` to the plugin in the Swift package. If the
+module is inside the `$SRCROOT` of the host app, also set `ENABLE_USER_SCRIPT_SANDBOXING` to `NO` for
+the app target, otherwise the script cannot read it and the build fails:
+
+```sh
+MODULE="$SRCROOT/../my_module"
+PLUGIN="$MODULE/build/ios/SwiftPackages/FlutterNativeIntegration/.plugins/permission_handler_apple"
+SRCROOT="$MODULE/.ios" /bin/sh "$PLUGIN/tool/verify_flavor_selection.sh"
 ```
 
 ### Environment variables
