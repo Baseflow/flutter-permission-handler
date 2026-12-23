@@ -9,6 +9,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
+#import "AndroidOnlyPermissionStrategy.h"
 #import "AudioVideoPermissionStrategy.h"
 #import "AppTrackingTransparencyPermissionStrategy.h"
 #import "BackgroundRefreshStrategy.h"

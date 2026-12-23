@@ -13,7 +13,7 @@
 @implementation PhonePermissionStrategy
 
 - (PermissionStatus)checkPermissionStatus:(PermissionGroup)permission {
-  return PermissionStatusDenied;
+  return PermissionStatusGranted;
 }
 
 - (void)checkServiceStatus:(PermissionGroup)permission completionHandler:(ServiceStatusHandler)completionHandler {
@@ -27,7 +27,7 @@
 }
 
 - (void)requestPermission:(PermissionGroup)permission completionHandler:(PermissionStatusHandler)completionHandler errorHandler:(PermissionErrorHandler)errorHandler {
-  completionHandler(PermissionStatusPermanentlyDenied);
+  completionHandler(PermissionStatusGranted);
 }
 
 

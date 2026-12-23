@@ -10,6 +10,24 @@ Since version 9.1.0 of the [permission_handler](https://pub.dev/packages/permiss
 
 More detailed instructions on using the API can be found in the [README.md](../permission_handler/README.md) of the [permission_handler](https://pub.dev/packages/permission_handler) package.
 
+## Android-only permissions
+
+`status` and `request()` return `granted` for these permissions, because iOS has no matching
+permission to ask the user for: `accessMediaLocation`, `accessNotificationPolicy`, `audio`,
+`bluetoothAdvertise`, `bluetoothConnect`, `bluetoothScan`, `ignoreBatteryOptimizations`,
+`manageExternalStorage`, `phone`, `requestInstallPackages`, `scheduleExactAlarm`, `sms` and
+`systemAlertWindow`.
+
+`granted` here does not mean that iOS gives access to related data. To use Bluetooth or the media
+library on iOS, request `Permission.bluetooth` or `Permission.mediaLibrary`.
+
+These permissions report `denied`, and `permanentlyDenied` when requested:
+
+- `accessLocalNetwork`, `activityRecognition`, `nearbyWifiDevices`, `sensorsAlways` and `videos`,
+  because iOS protects the related data or feature. Use `Permission.sensors` for motion activity and
+  `Permission.photos` for videos. The plugin cannot request local network access on iOS.
+- Any iOS permission whose `PERMISSION_*` macro is not enabled.
+
 ## Swift Package Manager
 
 Only the permissions your app actually uses are compiled into the binary. Referencing an iOS
