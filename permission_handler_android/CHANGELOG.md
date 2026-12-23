@@ -1,3 +1,7 @@
+## 14.3.0
+
+- **Behavior change:** requesting permissions while another request is still running now fails with the `PlatformException.code` `ERROR_ALREADY_REQUESTING_PERMISSIONS`, the same code as on iOS, instead of `PermissionHandler.PermissionManager`. Apps that compare against the old code for this error must update that check. Other errors keep their code. See [#1375](https://github.com/Baseflow/flutter-permission-handler/issues/1375).
+
 ## 14.2.1
 
 - Fixes a `SecurityException` crash in `onActivityResult` when an activity result with the install packages request code arrives and the app does not declare `REQUEST_INSTALL_PACKAGES`. The plugin only opens that screen when the permission is declared, so such a result belongs to another plugin and is now left to it. See [#1502](https://github.com/Baseflow/flutter-permission-handler/issues/1502).
