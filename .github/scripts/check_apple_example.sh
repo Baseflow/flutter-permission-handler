@@ -139,6 +139,126 @@ grep -qF 'PERMISSION_CAMERA=1' "${tmp}/fallback.json" || {
 }
 echo "::endgroup::"
 
+# A Flutter module keeps its generated Xcode project in `.ios/` and has no
+# `ios/`. The plist name has no "Info" in it, so only INFOPLIST_FILE can find it.
+echo "::group::Verify SPM detection in a Flutter module"
+module="${tmp}/module"
+rm -rf "${module}"
+mkdir -p "${module}/.ios/Runner.xcodeproj" "${module}/.ios/Runner"
+touch "${module}/pubspec.yaml"
+cp "${example_dir}/ios/Runner/Info.plist" "${module}/.ios/Runner/Host.plist"
+printf 'INFOPLIST_FILE = Runner/Host.plist;\n' \
+  > "${module}/.ios/Runner.xcodeproj/project.pbxproj"
+
+(
+  cd "${module}"
+  rm -rf ~/Library/Caches/org.swift.swiftpm/manifests
+  PERMISSION_HANDLER_VERBOSE=1 swift package --manifest-cache none \
+    --package-path "${repo_root}/permission_handler_apple/ios/permission_handler_apple" \
+    dump-package > "${tmp}/module.json" 2> "${tmp}/module.log"
+)
+cat "${tmp}/module.log"
+
+grep -qF 'PERMISSION_CAMERA=1' "${tmp}/module.json" || {
+  echo "::error::the Info.plist of a Flutter module was not discovered in .ios/"
+  exit 1
+}
+echo "::endgroup::"
+
+# Flavors in that same module. Flutter deletes and recreates `.ios/`, so the
+# selection has to survive that, and losing it must not merge the flavors.
+echo "::group::Verify flavors in a Flutter module"
+cp ios/Runner/Info-Debug.plist ios/Runner/Info.plist "${module}/"
+cat > "${module}/permission_handler.yaml" <<'YAML'
+flavors:
+  debug:
+    info-plist: Info-Debug.plist
+    configurations:
+      - Debug
+  release:
+    info-plist: Info.plist
+    configurations:
+      - Release
+YAML
+
+select_module() { # <flavor>
+  dart run permission_handler_apple:select --app="${module}" \
+    --derived-data="${tmp}/module-dd" "$1"
+  rm -rf "${module}/.ios"
+  mkdir -p "${module}/.ios/Runner.xcodeproj"
+}
+
+resolve_module() { # <name>
+  rm -rf ~/Library/Caches/org.swift.swiftpm/manifests
+  (cd "${module}" && swift package --manifest-cache none \
+    --package-path "${repo_root}/permission_handler_apple/ios/permission_handler_apple" \
+    dump-package) > "${tmp}/$1.json" 2> "${tmp}/$1.log"
+}
+
+verify_module() { # <configuration>
+  SRCROOT="${module}/.ios" CONFIGURATION="$1" \
+    sh "${repo_root}/permission_handler_apple/tool/verify_flavor_selection.sh"
+}
+
+select_module release
+resolve_module module-release
+expect module-release PERMISSION_CONTACTS=1 PERMISSION_CAMERA=1
+
+select_module debug
+resolve_module module-debug
+expect module-debug PERMISSION_CONTACTS=0 PERMISSION_CAMERA=1
+
+verify_module Debug
+if verify_module Release > "${tmp}/module-verify.log"; then
+  echo "::error::a Release build of the module with the debug flavor selected should have failed"
+  exit 1
+fi
+grep -qF 'needs the "release" permission flavor' "${tmp}/module-verify.log" || {
+  echo "::error::the module check failed, but not with the flavor mismatch error"
+  cat "${tmp}/module-verify.log"
+  exit 1
+}
+
+# A build started from Xcode.app runs in `/`, so there the module can only be
+# found from where `flutter build swift-package` puts the plugin.
+plugin="${module}/build/ios/SwiftPackages/FlutterNativeIntegration/.plugins/permission_handler_apple"
+mkdir -p "${plugin}"
+cp -R "${repo_root}/permission_handler_apple/ios" "${plugin}/"
+rm -rf ~/Library/Caches/org.swift.swiftpm/manifests
+(cd / && swift package --manifest-cache none \
+  --package-path "${plugin}/ios/permission_handler_apple" \
+  dump-package) > "${tmp}/module-xcode.json"
+expect module-xcode PERMISSION_CONTACTS=0 PERMISSION_CAMERA=1
+
+# Without --derived-data the caches of the host app are found through the
+# packages it resolved, also when it refers to the module through a symlink.
+derived_data="${tmp}/home/Library/Developer/Xcode/DerivedData"
+mkdir -p "${derived_data}/Host-a/SourcePackages" "${derived_data}/Other-b/SourcePackages"
+ln -sfn "${module}" "${tmp}/module-link"
+printf '{"path" : "%s"}\n' "${tmp}/module-link/build" \
+  > "${derived_data}/Host-a/SourcePackages/workspace-state.json"
+printf '{"path" : "%s"}\n' "${module}-other/build" \
+  > "${derived_data}/Other-b/SourcePackages/workspace-state.json"
+HOME="${tmp}/home" dart "${repo_root}/permission_handler_apple/bin/select.dart" \
+  --app="${module}" debug
+if [[ -d "${derived_data}/Host-a/SourcePackages" ]]; then
+  echo "::error::select did not clear the caches of the host app of a module"
+  exit 1
+fi
+if [[ ! -d "${derived_data}/Other-b/SourcePackages" ]]; then
+  echo "::error::select cleared the caches of an unrelated app"
+  exit 1
+fi
+
+# With a plist in `.ios/`, merging every plist would compile permissions in.
+cp "${module}/Info.plist" "${module}/.ios/Info.plist"
+rm -rf "${module}/.dart_tool"
+resolve_module module-lost
+expect module-lost PERMISSION_CONTACTS=0 PERMISSION_CAMERA=0
+expect_log module-lost 'generated translation' \
+  'losing the selection was not reported'
+echo "::endgroup::"
+
 # The build phase that catches a stale selection is the only check that
 # runs on every build, so make sure it actually fails.
 echo "::group::Verify flavor mismatch fails the build"

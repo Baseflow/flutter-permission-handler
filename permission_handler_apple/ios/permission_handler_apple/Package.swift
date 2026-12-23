@@ -88,9 +88,28 @@ func enumerateFiles(under root: URL, matching isMatch: (String) -> Bool) -> [URL
     return matches
 }
 
-/// True when `dir` is a Flutter *application* root.
+/// The directory holding the iOS project of the Flutter project at `root`:
+/// `ios/`, or the generated `.ios/` of a Flutter module that has no `ios/`.
+/// The Flutter tool picks the directory by the same rule.
+func iosDirectory(in root: URL) -> URL {
+    let iosDir = root.appendingPathComponent("ios")
+    return fileManager.fileExists(atPath: iosDir.path) ? iosDir : root.appendingPathComponent(".ios")
+}
+
+/// Where `dart run permission_handler_apple:select` writes the selected flavor
+/// and the generated translation of the config.
 ///
-/// The `ios/*.xcodeproj` requirement is what separates an app from a plugin
+/// Flutter deletes and recreates the `.ios/` of a module, which would drop the
+/// selection, so a module keeps it in `.dart_tool/`.
+func generatedDirectory(in root: URL) -> URL {
+    fileManager.fileExists(atPath: root.appendingPathComponent("ios").path)
+        ? root.appendingPathComponent("ios/Flutter")
+        : root.appendingPathComponent(".dart_tool/permission_handler_apple")
+}
+
+/// True when `dir` is the root of a Flutter *application* or module.
+///
+/// The `*.xcodeproj` requirement is what separates an app from a plugin
 /// package: plugins also have a pubspec.yaml next to an `ios/` directory, but
 /// never an Xcode project inside it. Without this check the walk-up below
 /// stops on this very package when it is consumed as a path dependency.
@@ -98,8 +117,7 @@ func isAppRoot(_ dir: URL) -> Bool {
     guard fileManager.fileExists(atPath: dir.appendingPathComponent("pubspec.yaml").path) else {
         return false
     }
-    let iosDir = dir.appendingPathComponent("ios")
-    guard let entries = try? fileManager.contentsOfDirectory(atPath: iosDir.path) else {
+    guard let entries = try? fileManager.contentsOfDirectory(atPath: iosDirectory(in: dir).path) else {
         return false
     }
     return entries.contains { $0.hasSuffix(".xcodeproj") }
@@ -232,7 +250,7 @@ func resolveInfoPlistSetting(_ value: String, projectDir: URL) -> [URL] {
 /// and needs a real pbxproj parser here.
 func infoPlistsFromBuildSettings(appRoot: URL) -> [URL] {
     guard let regex = infoPlistSettingRegex else { return [] }
-    let iosDir = appRoot.appendingPathComponent("ios")
+    let iosDir = iosDirectory(in: appRoot)
 
     let settingsFiles = enumerateFiles(under: iosDir) { name in
         name == "project.pbxproj" || name.hasSuffix(".xcconfig")
@@ -275,7 +293,7 @@ func existingFiles(_ urls: [URL]) -> [URL] {
 /// Last resort: any plausibly-named plist under `ios/`. Covers projects whose
 /// `INFOPLIST_FILE` lives somewhere this manifest does not parse.
 func infoPlistsFromScan(appRoot: URL) -> [URL] {
-    enumerateFiles(under: appRoot.appendingPathComponent("ios")) { name in
+    enumerateFiles(under: iosDirectory(in: appRoot)) { name in
         name.hasSuffix(".plist")
             && name.contains("Info")
             && !name.contains("Test")
@@ -322,10 +340,10 @@ func discoverInfoPlists(appRoot: URL) -> [URL] {
 /// package manifest cannot import a library for its own evaluation, so
 /// `dart run permission_handler_apple:select` — the one place with a real YAML
 /// parser — translates it into a generated
-/// `ios/Flutter/permission_handler.resolved.json`, which is what is read here
-/// with JSONSerialization. The YAML file's existence and modification time are
-/// the only things consulted directly, to catch a translation that is missing
-/// or stale.
+/// `permission_handler.resolved.json` (see `generatedDirectory(in:)`), which is
+/// what is read here with JSONSerialization. The YAML file's existence and
+/// modification time are the only things consulted directly, to catch a
+/// translation that is missing or stale.
 ///
 /// A flavor names the single Info.plist that defines it. Listing usage
 /// description keys directly was considered and rejected: it would duplicate the
@@ -376,7 +394,8 @@ func modificationDate(of url: URL) -> Date? {
 /// build the union of every flavor's permissions — the exact leak a config
 /// file exists to prevent — so a broken translation must never be "ignored".
 func loadFlavorConfig(yaml: URL, configRoot: URL) -> FlavorConfig? {
-    let resolved = configRoot.appendingPathComponent("ios/Flutter/permission_handler.resolved.json")
+    let resolved = generatedDirectory(in: configRoot)
+        .appendingPathComponent("permission_handler.resolved.json")
     let rerun = """
         Run `dart run permission_handler_apple:select <flavor>` to regenerate it, then build again.
         """
@@ -454,7 +473,7 @@ func loadFlavorConfig(yaml: URL, configRoot: URL) -> FlavorConfig? {
 func resolveFlavor(appRoot: URL?) -> String? {
     if let fromEnv = env["PERMISSION_HANDLER_FLAVOR"], !fromEnv.isEmpty { return fromEnv }
     guard let appRoot else { return nil }
-    let selection = appRoot.appendingPathComponent("ios/Flutter/permission_handler.selected")
+    let selection = generatedDirectory(in: appRoot).appendingPathComponent("permission_handler.selected")
     guard let raw = try? String(contentsOf: selection, encoding: .utf8) else { return nil }
     let flavor = raw.trimmingCharacters(in: .whitespacesAndNewlines)
     return flavor.isEmpty ? nil : flavor

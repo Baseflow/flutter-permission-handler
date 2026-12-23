@@ -1,3 +1,12 @@
+## 9.8.0
+
+- Adds support for per-flavor permissions (`permission_handler.yaml` and the `select` command) in
+  Flutter modules without an `ios` directory that are built with Swift Package Manager. See the
+  README for the setup and its limits.
+- Fixes every permission that needs a usage description being compiled out in Flutter modules built
+  with Swift Package Manager. The `Info.plist` is now also found in the generated `.ios` directory
+  (#1572).
+
 ## 9.7.1
 
 - Fixes `requestPermissions` intermittently failing with `ERROR_ALREADY_REQUESTING_PERMISSIONS`

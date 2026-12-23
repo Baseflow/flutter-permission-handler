@@ -23,18 +23,26 @@ set -eu
 
 APP_ROOT="${SRCROOT}/.."
 CONFIG="${APP_ROOT}/permission_handler.yaml"
-RESOLVED="${APP_ROOT}/ios/Flutter/permission_handler.resolved.json"
-SELECTION="${APP_ROOT}/ios/Flutter/permission_handler.selected"
 SPM_PACKAGE="${SRCROOT}/Flutter/ephemeral/Packages/.packages/permission_handler_apple"
 
 # Per-flavor permissions are opt-in; nothing to check without a config.
 [ -f "${CONFIG}" ] || exit 0
 
-# Only Swift Package Manager builds resolve permissions from Package.swift.
-# Under CocoaPods the PERMISSION_* macros come from the Podfile's
-# GCC_PREPROCESSOR_DEFINITIONS, which this script has no say over, so a flavor
-# selection means nothing and must not fail the build.
-[ -d "${SPM_PACKAGE}" ] || exit 0
+if [ -d "${APP_ROOT}/ios" ]; then
+  # Only Swift Package Manager builds resolve permissions from Package.swift.
+  # Under CocoaPods the PERMISSION_* macros come from the Podfile's
+  # GCC_PREPROCESSOR_DEFINITIONS, which this script has no say over, so a flavor
+  # selection means nothing and must not fail the build.
+  [ -d "${SPM_PACKAGE}" ] || exit 0
+  GENERATED="${APP_ROOT}/ios/Flutter"
+else
+  # A Flutter module. Its host app runs this script from the output of
+  # `flutter build swift-package`, so this is never a CocoaPods build. `select`
+  # keeps its files out of `.ios/`, which Flutter deletes and recreates.
+  GENERATED="${APP_ROOT}/.dart_tool/permission_handler_apple"
+fi
+RESOLVED="${GENERATED}/permission_handler.resolved.json"
+SELECTION="${GENERATED}/permission_handler.selected"
 
 if [ ! -f "${RESOLVED}" ]; then
   echo "error: [permission_handler_apple] ${CONFIG} is present but its generated translation (${RESOLVED}) is not, so no permissions were compiled in. Run: dart run permission_handler_apple:select <flavor>"
