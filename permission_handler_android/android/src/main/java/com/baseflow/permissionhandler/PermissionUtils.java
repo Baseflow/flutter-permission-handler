@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.health.connect.HealthPermissions;
 import android.os.Build;
 import android.os.Environment;
 import android.util.Log;
@@ -52,8 +53,10 @@ public class PermissionUtils {
             case Manifest.permission.USE_SIP:
                 return PermissionConstants.PERMISSION_GROUP_PHONE;
             case Manifest.permission.BODY_SENSORS:
+            case HealthPermissions.READ_HEART_RATE:
                 return PermissionConstants.PERMISSION_GROUP_SENSORS;
             case Manifest.permission.BODY_SENSORS_BACKGROUND:
+            case HealthPermissions.READ_HEALTH_DATA_IN_BACKGROUND:
                 return PermissionConstants.PERMISSION_GROUP_SENSORS_ALWAYS;
             case Manifest.permission.SEND_SMS:
             case Manifest.permission.RECEIVE_SMS:
@@ -291,29 +294,27 @@ public class PermissionUtils {
                 break;
             case PermissionConstants.PERMISSION_GROUP_SENSORS:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+                    String name = determineSensorsPermission(
+                        context,
+                        Manifest.permission.BODY_SENSORS
+                    );
                     if (
-                        hasPermissionInManifest(
-                            context,
-                            permissionNames,
-                            Manifest.permission.BODY_SENSORS
-                        )
+                        hasPermissionInManifest(context, permissionNames, name)
                     ) {
-                        permissionNames.add(Manifest.permission.BODY_SENSORS);
+                        permissionNames.add(name);
                     }
                 }
                 break;
             case PermissionConstants.PERMISSION_GROUP_SENSORS_ALWAYS:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    String name = determineSensorsPermission(
+                        context,
+                        Manifest.permission.BODY_SENSORS_BACKGROUND
+                    );
                     if (
-                        hasPermissionInManifest(
-                            context,
-                            permissionNames,
-                            Manifest.permission.BODY_SENSORS_BACKGROUND
-                        )
+                        hasPermissionInManifest(context, permissionNames, name)
                     ) {
-                        permissionNames.add(
-                            Manifest.permission.BODY_SENSORS_BACKGROUND
-                        );
+                        permissionNames.add(name);
                     }
                 }
                 break;
@@ -857,6 +858,17 @@ public class PermissionUtils {
             context.getApplicationInfo().targetSdkVersion,
             permission,
             name -> hasPermissionInManifest(context, null, name)
+        );
+    }
+
+    private static String determineSensorsPermission(
+        Context context,
+        String permission
+    ) {
+        return SensorsPermissionSelector.select(
+            Build.VERSION.SDK_INT,
+            context.getApplicationInfo().targetSdkVersion,
+            permission
         );
     }
 

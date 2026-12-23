@@ -1,3 +1,7 @@
+## 14.2.2
+
+- Fixes `Permission.sensors` and `Permission.sensorsAlways` always resolving to `denied` without showing a dialog on Android 16 (API level 36) and later for apps targeting API level 36 or later. They now use the `READ_HEART_RATE` and `READ_HEALTH_DATA_IN_BACKGROUND` health permissions, which replace `BODY_SENSORS` and `BODY_SENSORS_BACKGROUND` there. Apps must declare these permissions and an activity that shows their privacy policy, see the [README](https://pub.dev/packages/permission_handler_android). See [#1506](https://github.com/Baseflow/flutter-permission-handler/issues/1506) and [#1520](https://github.com/Baseflow/flutter-permission-handler/issues/1520).
+
 ## 14.2.1
 
 - Fixes a `SecurityException` crash in `onActivityResult` when an activity result with the install packages request code arrives and the app does not declare `REQUEST_INSTALL_PACKAGES`. The plugin only opens that screen when the permission is declared, so such a result belongs to another plugin and is now left to it. See [#1502](https://github.com/Baseflow/flutter-permission-handler/issues/1502).
