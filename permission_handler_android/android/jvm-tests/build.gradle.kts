@@ -4,7 +4,7 @@ plugins {
 
 // Run independently of Flutter/AGP:
 // ANDROID_JAR=/path/to/android.jar gradle -p permission_handler_android/android/jvm-tests test
-// Only the production selector is compiled; Android constants are inlined by javac.
+// Only the production selectors are compiled; Android constants are inlined by javac.
 repositories {
     mavenCentral()
 }
@@ -24,6 +24,7 @@ sourceSets {
     main {
         java.setSrcDirs(listOf("../src/main/java"))
         java.include("com/baseflow/permissionhandler/BluetoothPermissionSelector.java")
+        java.include("com/baseflow/permissionhandler/LocationPermissionSelector.java")
     }
 }
 

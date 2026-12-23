@@ -451,6 +451,13 @@ final class PermissionManager implements PluginRegistry.ActivityResultListener, 
                 } else {
                     requestResults.put(permission, PermissionConstants.PERMISSION_STATUS_DENIED);
                 }
+            } else if (permission == PermissionConstants.PERMISSION_GROUP_LOCATION_ALWAYS) {
+                final List<String> locationNames = LocationPermissionSelector.selectForAlwaysRequest(
+                    Build.VERSION.SDK_INT,
+                    names,
+                    PermissionUtils.getManifestNames(activity, PermissionConstants.PERMISSION_GROUP_LOCATION_WHEN_IN_USE));
+                permissionsToRequest.addAll(locationNames);
+                pendingRequestCount += locationNames.size();
             } else {
                 permissionsToRequest.addAll(names);
                 pendingRequestCount += names.size();
