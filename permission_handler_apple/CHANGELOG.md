@@ -1,3 +1,14 @@
+## 9.8.0
+
+- **Behavior change:** `status` and `request()` now return `granted` for permissions that only exist
+  on Android. Before, `status` was `denied` and `request()` was `permanentlyDenied`, which made apps
+  send users to a settings page without a matching entry (#836, #893). This applies to
+  `accessMediaLocation`, `accessNotificationPolicy`, `audio`, `bluetoothAdvertise`,
+  `bluetoothConnect`, `bluetoothScan`, `ignoreBatteryOptimizations`, `manageExternalStorage`,
+  `phone`, `requestInstallPackages`, `scheduleExactAlarm`, `sms` and `systemAlertWindow`.
+  `serviceStatus` is unchanged, and so are iOS permissions that are disabled by their `PERMISSION_*`
+  macro.
+
 ## 9.7.1
 
 - Fixes `requestPermissions` intermittently failing with `ERROR_ALREADY_REQUESTING_PERMISSIONS`

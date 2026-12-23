@@ -160,6 +160,19 @@
             return [AssistantPermissionStrategy new];
         case PermissionGroupBackgroundRefresh:
             return [BackgroundRefreshStrategy new];
+        case PermissionGroupSms:
+        case PermissionGroupIgnoreBatteryOptimizations:
+        case PermissionGroupAccessMediaLocation:
+        case PermissionGroupManageExternalStorage:
+        case PermissionGroupSystemAlertWindow:
+        case PermissionGroupRequestInstallPackages:
+        case PermissionGroupAccessNotificationPolicy:
+        case PermissionGroupBluetoothScan:
+        case PermissionGroupBluetoothAdvertise:
+        case PermissionGroupBluetoothConnect:
+        case PermissionGroupAudio:
+        case PermissionGroupScheduleExactAlarm:
+            return [AndroidOnlyPermissionStrategy new];
         default:
             return [UnknownPermissionStrategy new];
     }
