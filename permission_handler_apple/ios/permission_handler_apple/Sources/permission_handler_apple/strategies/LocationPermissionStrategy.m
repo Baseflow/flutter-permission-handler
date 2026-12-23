@@ -35,6 +35,16 @@ NSString *const UserDefaultPermissionRequestedKey = @"org.baseflow.permission_ha
     return [LocationPermissionStrategy permissionStatus:permission];
 }
 
+- (void)checkPermissionStatus:(PermissionGroup)permission completionHandler:(PermissionStatusHandler)completionHandler {
+    CLAuthorizationStatus authorizationStatus = [CLLocationManager authorizationStatus];
+    if (authorizationStatus != kCLAuthorizationStatusDenied) {
+        completionHandler([self checkPermissionStatus:permission]);
+        return;
+    }
+
+    [LocationPermissionStrategy determinePermissionStatus:permission authorizationStatus:authorizationStatus completionHandler:completionHandler];
+}
+
 - (void)checkServiceStatus:(PermissionGroup)permission completionHandler:(ServiceStatusHandler)completionHandler {
     dispatch_async(dispatch_get_global_queue( DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         BOOL isEnabled = [CLLocationManager locationServicesEnabled];
@@ -54,7 +64,7 @@ NSString *const UserDefaultPermissionRequestedKey = @"org.baseflow.permission_ha
             return;
         }
     } else if (status != PermissionStatusDenied) { // handles undetermined always permission and denied whenInUse permission
-        completionHandler(status);
+        [self checkPermissionStatus:permission completionHandler:completionHandler];
         return;
     }
     
@@ -116,9 +126,7 @@ NSString *const UserDefaultPermissionRequestedKey = @"org.baseflow.permission_ha
     }
 
     if ((_requestedPermission == PermissionGroupLocationAlways && status != kCLAuthorizationStatusAuthorizedAlways)) {
-        PermissionStatus permissionStatus = [LocationPermissionStrategy determinePermissionStatus:_requestedPermission authorizationStatus:status];
-
-        _permissionStatusHandler(permissionStatus);
+        [LocationPermissionStrategy determinePermissionStatus:_requestedPermission authorizationStatus:status completionHandler:_permissionStatusHandler];
     }
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIApplicationDidBecomeActiveNotification object:nil];    
 }
@@ -155,10 +163,7 @@ NSString *const UserDefaultPermissionRequestedKey = @"org.baseflow.permission_ha
         return;
     }
 
-    PermissionStatus permissionStatus = [LocationPermissionStrategy
-                                         determinePermissionStatus:_requestedPermission authorizationStatus:status];
-    
-    _permissionStatusHandler(permissionStatus);
+    [LocationPermissionStrategy determinePermissionStatus:_requestedPermission authorizationStatus:status completionHandler:_permissionStatusHandler];
 }
 
 
@@ -179,6 +184,24 @@ NSString *const UserDefaultPermissionRequestedKey = @"org.baseflow.permission_ha
     return status;
 }
 
+
++ (void)determinePermissionStatus:(PermissionGroup)permission authorizationStatus:(CLAuthorizationStatus)authorizationStatus completionHandler:(PermissionStatusHandler)completionHandler {
+    PermissionStatus status = [LocationPermissionStrategy
+                               determinePermissionStatus:permission authorizationStatus:authorizationStatus];
+    if (authorizationStatus != kCLAuthorizationStatusDenied) {
+        completionHandler(status);
+        return;
+    }
+
+    // With Location Services off, iOS reports `denied` for every app, whatever the user chose.
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        BOOL isEnabled = [CLLocationManager locationServicesEnabled];
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completionHandler(isEnabled ? status : PermissionStatusDenied);
+        });
+    });
+}
 
 + (PermissionStatus)determinePermissionStatus:(PermissionGroup)permission authorizationStatus:(CLAuthorizationStatus)authorizationStatus {
     if (permission == PermissionGroupLocationAlways) {
