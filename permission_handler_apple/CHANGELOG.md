@@ -1,3 +1,12 @@
+## 9.7.2
+
+- Fixes `status` and `request()` for `Permission.location`, `Permission.locationWhenInUse` and
+  `Permission.locationAlways` returning `permanentlyDenied` when Location Services are turned off for
+  the whole device. They now return `denied`; use `serviceStatus` to find out that the service is off.
+  While it is off, iOS reports every app as denied, so `denied` is also returned when the user
+  granted or denied the permission before. The actual status is available again once Location
+  Services are turned back on (#669).
+
 ## 9.7.1
 
 - Fixes `requestPermissions` intermittently failing with `ERROR_ALREADY_REQUESTING_PERMISSIONS`
