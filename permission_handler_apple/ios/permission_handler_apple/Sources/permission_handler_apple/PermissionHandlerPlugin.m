@@ -47,7 +47,7 @@ static void runOnMainQueue(dispatch_block_t block) {
         _methodResult = result;
         NSArray *permissions = [Codec decodePermissionGroupsFrom:call.arguments];
         
-        // Strategies may complete on a background queue (e.g. a denied notification request). Clearing
+        // Strategies may complete on a background queue (e.g. a camera request). Clearing
         // _methodResult there races with the next requestPermissions call on the main thread.
         [_permissionManager
          requestPermissions:permissions completion:^(NSDictionary *permissionRequestResults) {

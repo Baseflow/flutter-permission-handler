@@ -43,15 +43,14 @@
       UNAuthorizationOptions authorizationOptions = 0;
       authorizationOptions += UNAuthorizationOptionCriticalAlert;
       [center requestAuthorizationWithOptions:(authorizationOptions) completionHandler:^(BOOL granted, NSError * _Nullable error) {
-        if (error != nil || !granted) {
-          completionHandler(PermissionStatusPermanentlyDenied);
-          return;
-        }
-
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [[UIApplication sharedApplication] registerForRemoteNotifications];
-            completionHandler(PermissionStatusGranted);
-        });
+        [CriticalAlertsPermissionStrategy permissionStatusWithCompletionHandler:^(PermissionStatus status) {
+          dispatch_async(dispatch_get_main_queue(), ^{
+            if (error == nil && granted) {
+              [[UIApplication sharedApplication] registerForRemoteNotifications];
+            }
+            completionHandler(status);
+          });
+        }];
       }];
     } else {
       completionHandler(PermissionStatusPermanentlyDenied);
