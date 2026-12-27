@@ -1,3 +1,15 @@
+## 9.7.2
+
+- Fixes `Permission.criticalAlerts.request()` returning `granted` when the user denies critical
+  alerts after allowing regular notifications (#1284).
+- Fixes `Permission.notification.request()` returning `granted` when the user denies notifications
+  after allowing critical alerts.
+- Both requests now return the same value as a following `status` check. As a result,
+  `Permission.criticalAlerts.request()` returns `denied` instead of `permanentlyDenied` or `granted`
+  in apps without the critical alerts entitlement, because iOS shows no dialog and records no choice.
+  They also no longer return `permanentlyDenied` when the user leaves the app while the dialog is
+  open: the result is `denied` (or `provisional`), and the app can ask again (#1423).
+
 ## 9.7.1
 
 - Fixes `requestPermissions` intermittently failing with `ERROR_ALREADY_REQUESTING_PERMISSIONS`
