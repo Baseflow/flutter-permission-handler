@@ -11,7 +11,7 @@ import Foundation
 //      or `launchctl setenv PERMISSION_NOTIFICATIONS 0` to explicitly disable)
 //   2. Matching key present in the app's Info.plist
 //   3. Default: enabled for permissions with no required plist key
-//              (PERMISSION_NOTIFICATIONS, PERMISSION_CRITICAL_ALERTS),
+//              (PERMISSION_NOTIFICATIONS, PERMISSION_PHONE, PERMISSION_STORAGE),
 //              disabled for all others.
 //
 // Additional environment variables:
@@ -684,6 +684,14 @@ let permissionDefines: [CSetting] = [
     // dart: PermissionGroup.notification (no required Info.plist key — enabled by default)
     .define("PERMISSION_NOTIFICATIONS",
             to: enabled("PERMISSION_NOTIFICATIONS", defaultValue: "1")),
+    // dart: PermissionGroup.phone (no required Info.plist key — enabled by
+    // default, opt out via env var: launchctl setenv PERMISSION_PHONE 0)
+    .define("PERMISSION_PHONE",
+            to: enabled("PERMISSION_PHONE", defaultValue: "1")),
+    // dart: PermissionGroup.storage (no required Info.plist key — enabled by
+    // default, opt out via env var: launchctl setenv PERMISSION_STORAGE 0)
+    .define("PERMISSION_STORAGE",
+            to: enabled("PERMISSION_STORAGE", defaultValue: "1")),
     // dart: PermissionGroup.mediaLibrary
     .define("PERMISSION_MEDIA_LIBRARY",
             to: enabled("PERMISSION_MEDIA_LIBRARY",

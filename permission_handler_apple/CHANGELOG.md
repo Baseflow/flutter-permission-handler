@@ -1,3 +1,7 @@
+## Unreleased
+
+- Adds `PERMISSION_PHONE` and `PERMISSION_STORAGE` macros so the phone and storage permission strategies can be compiled out on iOS (for example to leave the `CoreTelephony` dependency out of apps that never check the phone service status). Both are enabled by default, matching the previous behaviour; define them as `0` in the Podfile, or set the `PERMISSION_PHONE=0` / `PERMISSION_STORAGE=0` environment variables when building with Swift Package Manager, to opt out (#1120).
+
 ## 9.7.1
 
 - Fixes `requestPermissions` intermittently failing with `ERROR_ALREADY_REQUESTING_PERMISSIONS`

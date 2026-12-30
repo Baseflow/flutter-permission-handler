@@ -9,6 +9,8 @@
 #import <UIKit/UIKit.h>
 #import "PermissionStrategy.h"
 
+#if PERMISSION_PHONE
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface PhonePermissionStrategy : NSObject<PermissionStrategy>
@@ -16,3 +18,12 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 NS_ASSUME_NONNULL_END
+
+#else
+
+#import "UnknownPermissionStrategy.h"
+
+@interface PhonePermissionStrategy : UnknownPermissionStrategy
+@end
+
+#endif

@@ -8,6 +8,8 @@
 #import <Foundation/Foundation.h>
 #import "PermissionStrategy.h"
 
+#if PERMISSION_STORAGE
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface StoragePermissionStrategy : NSObject <PermissionStrategy>
@@ -15,3 +17,12 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 NS_ASSUME_NONNULL_END
+
+#else
+
+#import "UnknownPermissionStrategy.h"
+
+@interface StoragePermissionStrategy : UnknownPermissionStrategy
+@end
+
+#endif
