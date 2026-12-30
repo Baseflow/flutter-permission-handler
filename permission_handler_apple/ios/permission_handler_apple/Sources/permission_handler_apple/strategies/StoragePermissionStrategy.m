@@ -7,6 +7,8 @@
 
 #import "StoragePermissionStrategy.h"
 
+#if PERMISSION_STORAGE
+
 @implementation StoragePermissionStrategy
 
 - (PermissionStatus)checkPermissionStatus:(PermissionGroup)permission {
@@ -26,3 +28,10 @@
 }
 
 @end
+
+#else
+
+@implementation StoragePermissionStrategy
+@end
+
+#endif

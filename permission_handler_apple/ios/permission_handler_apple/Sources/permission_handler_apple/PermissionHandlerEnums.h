@@ -123,6 +123,24 @@
     #define PERMISSION_EVENTS_FULL_ACCESS 0
 #endif
 
+// ios: PermissionGroupPhone
+// dart: PermissionGroup.phone
+// No Info.plist key is required, so this is enabled by default (as before
+// this macro existed). Define PERMISSION_PHONE=0 to compile it out, e.g. to
+// leave the CoreTelephony dependency out of an app that never checks the
+// phone service status.
+#ifndef PERMISSION_PHONE
+    #define PERMISSION_PHONE 1
+#endif
+
+// ios: PermissionGroupStorage
+// dart: PermissionGroup.storage
+// No Info.plist key is required, so this is enabled by default (as before
+// this macro existed). Define PERMISSION_STORAGE=0 to compile it out.
+#ifndef PERMISSION_STORAGE
+    #define PERMISSION_STORAGE 1
+#endif
+
 typedef NS_ENUM(int, PermissionGroup) {
     PermissionGroupCalendar = 0,
     PermissionGroupCamera,

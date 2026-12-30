@@ -5,10 +5,12 @@
 //  Created by Sebastian Roth on 5/20/19.
 //
 
+#import "PhonePermissionStrategy.h"
+
+#if PERMISSION_PHONE
+
 #import <CoreTelephony/CTTelephonyNetworkInfo.h>
 #import <CoreTelephony/CTCarrier.h>
-
-#import "PhonePermissionStrategy.h"
 
 @implementation PhonePermissionStrategy
 
@@ -65,3 +67,10 @@
 }
 
 @end
+
+#else
+
+@implementation PhonePermissionStrategy
+@end
+
+#endif
