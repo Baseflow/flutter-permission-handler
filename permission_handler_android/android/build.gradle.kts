@@ -2,7 +2,7 @@ group = "com.baseflow.permissionhandler"
 version = "1.0"
 
 buildscript {
-    val kotlinVersion = "2.3.20"
+    val kotlinVersion = "2.5.0"
     repositories {
         google()
         mavenCentral()
